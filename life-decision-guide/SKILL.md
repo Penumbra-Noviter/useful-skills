@@ -28,9 +28,25 @@ description: 用《高性价比人生指南》(github.com/eternity4719/HowToLive
 
 ### 第 1 步：把正文拿到手
 
-**本地**：当前目录或上级目录里有 `README.md` 和 `book/01-不要早死.md`，就是本地模式，直接读。
+**本地副本（优先，按顺序探）**：按下面顺序查，命中第一个就停，直接读，不要联网。
 
-**远程**：没有就现取。整本 1.3 MB，浅克隆一次最省事，后面所有命令都能照常用：
+1. **工作区固定副本** `D:\lifetime\HowToLiveBetter\`——命中判据：该目录下同时存在 `README.md` 与 `book/01-不要早死.md`。这是当前机器的常驻副本（vendored 快照，见 `D:\lifetime\readme.md`），大多数情况在这里命中。
+2. **当前目录或其上级目录**里有 `README.md` 和 `book/01-不要早死.md`。
+3. **临时目录** `${TMPDIR:-/tmp}/hltb`（以前浅克隆留下的）同样按第 1 条判据检查。
+
+Windows 上查一次（bash 里用 `ls`／`test -f` 同理）：
+
+```powershell
+foreach ($p in @('D:\lifetime\HowToLiveBetter', ($PWD.Path), (Split-Path $PWD.Path -Parent), "$env:TEMP\hltb")) {
+  if ((Test-Path "$p\README.md") -and (Test-Path "$p\book\01-不要早死.md")) { "HIT: $p"; break }
+}
+```
+
+命中后记下这个根目录（下称 `<书根>`），第 2、3 步的 `README.md`、`book/`、`docs/` 路径都相对它解析。
+
+**副本可能是快照**：vendored 副本没有 `.git`，无法 `git pull`。如果用户问的是时效敏感的事（新政策、新法条、新价格），或者 `README.md` 的写法看起来过时，就说明「当前用的是本地快照，可能不是上游最新」，需要时按下面「远程」取最新再核。
+
+**远程**：本地三条都没命中才现取。整本 1.3 MB，浅克隆一次最省事，后面所有命令都能照常用（路径优先用上面的固定副本，避免每次重下）：
 
 ```bash
 git clone --depth 1 https://github.com/eternity4719/HowToLiveBetter.git "${TMPDIR:-/tmp}/hltb"
@@ -46,21 +62,31 @@ curl -fsSL --compressed "https://raw.githubusercontent.com/eternity4719/HowToLiv
 
 ### 第 2 步：定位到节
 
-先挑 1 到 3 节：读仓库根目录 `README.md` 里「这本书想回答的问题」那张表（一节一行，写明这一节回答什么问题，并带着 `book/` 下对应的文件名），按用户问的事对上号。节的增删都反映在那张表里，这里不另留一份清单。
+先挑 1 到 3 节：读 `<书根>/README.md` 里「这本书想回答的问题」那张表（一节一行，写明这一节回答什么问题，并带着 `book/` 下对应的文件名），按用户问的事对上号。节的增删都反映在那张表里，这里不另留一份清单。
 
-节文件就在 `book/` 下，文件名自带节号和节名，`ls book/` 也能看全。
+节文件就在 `<书根>/book/` 下，文件名自带节号和节名，`ls book/` 也能看全。
 
-长文在 `docs/`：结婚划不划算、家庭应急装备清单、做平台要办哪些证、遇到陌生人出事该不该停。
+长文在 `<书根>/docs/`：结婚划不划算、家庭应急装备清单、做平台要办哪些证、遇到陌生人出事该不该停。
 
 ### 第 3 步：把条目捞出来
 
-节文件最大的有 110 KB，别整篇读，按关键词捞。有 Grep / Read 这类工具就用工具，只有 shell 就用命令：
+节文件最大的有 110 KB，别整篇读，按关键词捞。有 Grep / Read 这类工具就用工具，只有 shell 就用命令（在 `<书根>` 下执行）：
 
 ```bash
 grep -rn '^### ' book/ | grep -E '关键词1|关键词2'        # 先看有哪些条目标题
 grep -rn -B2 -A8 '关键词' book/08-别把自己搭进去.md        # 正文里搜，带上下文
 sed -n '/^### 16\. /,/^### 17\. /p' book/08-别把自己搭进去.md  # 按条号抽一整条
 ```
+
+Windows PowerShell 里没有 `grep`／`sed`，用等价写法（在 `<书根>` 下执行）：
+
+```powershell
+Select-String -Path book\*.md -Pattern '^### ' | Where-Object { $_.Line -match '关键词1|关键词2' }   # 条目标题
+Select-String -Path book\08-别把自己搭进去.md -Pattern '关键词' -Context 2,8                          # 带上下文
+Select-String -Path book\08-别把自己搭进去.md -Pattern '^### .*关键词'                                # 定位条号后再按行号取整条
+```
+
+条目标题行下面通常紧跟 `<!-- 成本标签: 钱=… 时间=… 毅力=… 收益=… 口径=… -->`，成本与收益口径在这行，排序要用它。
 
 **抽出来的条目要整条读完**，尤其是「备注」栏——适用人群、争议、例外都写在那里，只读标题会把条件丢掉。
 
