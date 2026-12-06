@@ -21,7 +21,7 @@
   主会话汇报，等用户确认再进下一阶段（确认档豁免：全自动档仅汇报、不等待）——主会话只保留摘要与
   上述编排元数据，细节留在子智能体会话与产出文件中。
 
-## 文件拓扑（2026-12-09 分层）
+## 文件拓扑（2026-12-06 分层）
 
 | 文件 | 定位 | 谁读 |
 |---|---|---|
@@ -92,7 +92,7 @@ Speculative Generality 本已存在）；再过**契约反查清单**——①�
 
 ## 版本控制与备份
 
-- `project-kickoff` 自 **2026-12-09** 起纳入 skills 仓库版本治理（原 `.dsh/skills/.gitignore` 里的
+- `project-kickoff` 自 **2026-12-06** 起纳入 skills 仓库版本治理（原 `.dsh/skills/.gitignore` 里的
   `project-kickoff` 忽略行已按用户决定移除）。规则正文的每次改动都应有 commit，
   可 `git log -p -- project-kickoff` 回溯。
 - `~/.cc-switch/skills` 与 `D:\Deepseek harness\.dsh\skills` 是**同一批物理文件**（file ID 相同），

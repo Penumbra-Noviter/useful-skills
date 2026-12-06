@@ -12,7 +12,7 @@
 #
 # 豁免说明：被 .gitignore 排除的外部实装（dao-skill /
 # universal-exam-cram-coach / reverse-engineer-anything）不在 git index 中，
-# 正向检查天然不涉及；project-kickoff 已于 2026-12-09 纳入版本治理，
+# 正向检查天然不涉及；project-kickoff 已于 2026-12-06 纳入版本治理，
 # 按普通 skill 参与全量覆盖检查（ask-matt 路由 + README 行均已登记）。
 # ask-matt 路由器自身不在自己的路由里登记（README 有它即可）。
 set -u
