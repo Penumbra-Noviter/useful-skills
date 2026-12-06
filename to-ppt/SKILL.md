@@ -15,19 +15,28 @@ to-ppt is a presentation creation and export skill built around Moonshot AI's PP
 
 Existing PPTX files may also be converted into PPTD for editing, after which both outputs are delivered again.
 
+## 读取协议
+本文件只放**流程与交付契约**；细则在 `reference/` 里，按下表**到达即读**，未读不得执行该节点动作：
+
+| 节点 | 必读文件 |
+|---|---|
+| step0 环境自检 | `reference/prerequisites.md` |
+| step3 按设计方向制作 | `reference/production-recipes.md`（四类配方、能力开关、图片与语言规则） |
+| Blank-PPTX 深度重做 | `reference/blank-pptx-rebuild.md` |
+| step4 结构校验 + 图像 QA | `reference/export-and-qa.md` §1 |
+| step5 导出 / 交付结构 / 核验 | `reference/export-and-qa.md` §2–§6 |
+| 格式定义（任何生成之前） | `reference/pptd.md` |
+
+## 路径约定（`<skill-root>` 解析约定）
+`<skill-root>` 是本 skill 的安装目录（`scripts/` 的父目录）——按当前 agent 环境的 skill 目录解析，不要硬编码本机绝对路径；`export_images.py` / `export_pptx.py` 都位于 `<skill-root>/scripts/` 下。正文其余处写 `scripts/…` 的即为相对本目录的同一脚本。
+
 ## The pptd format
 The .pptd format is a simplified abstraction layer over OOXML that follows basic YAML syntax. This abstraction preserves the core content of OOXML (theme, page layout, element positions and definitions, etc.) while removing complex nesting logic such as Masters; every page is self-contained — what you see is what you get. Read reference/pptd.md for the complete definition of this DSL.
 
 ## PPT production workflow
 
 ### step0. Check local prerequisites
-Default delivery includes PPTX export (and optional `npx open-kimi-ppt-skill serve`), which need a local toolchain. **Before generating**, verify:
-
-1. **Node.js 18+**: run `node --version`. If `node` is missing or the major version is below 18, **stop immediately**, tell the user to install Node.js 18+ from https://nodejs.org (or their OS package manager), and do not continue with PPTX export / `npx` until it is available. Only continue with PPTD-only output when the user explicitly opts out of PPTX.
-2. **npm / npx**: run `npm --version`. They ship with Node.js; if missing, treat Node.js as not installed correctly and guide the user to reinstall/fix PATH.
-3. **python3**: run `python3 --version` (on Windows, `python` may be the correct command). Needed for `export_pptx.py` / `export_images.py`.
-4. **Chrome / Chromium / Edge**: needed by `agent-browser` for **image QA** (`export_images.py`) and optional `--browser` PPTX path. Default PPTX export uses local WASM and does **not** require a browser. If image QA later fails with a browser-launch error, ask the user to install a Chromium-based browser.
-5. Soft deps are auto-handled by the scripts when missing: **PyYAML**, **agent-browser** (≥0.33.2 via npm, only for browser/image paths), and for image QA **Pillow** + **websocket-client**. **PPTX / image export / manual edit are offline** against the local neo-ppt mirror + patched WASM. Network is only needed if the deck references remote images/fonts.
+Default delivery includes PPTX export (and optional `npx open-kimi-ppt-skill serve`), which need a local toolchain. **Before generating**, run the five checks in `reference/prerequisites.md`（Node.js 18+ / npm / python3 / Chromium / 软依赖）。**Node.js 18+ 缺失即停**，让用户装好再继续；用户明确只要 PPTD 时才可跳过 PPTX 环节。
 
 ### step1. Read the context thoroughly
 Read **all files uploaded by the user**, the provided URLs, and the pptd format guide `reference/pptd.md` to fully understand the user's requirements.
@@ -35,26 +44,26 @@ Read **all files uploaded by the user**, the provided URLs, and the pptd format 
 ### step2. Understand the user's requirements
 Understand the user's requirements based on the context:
 1. First determine the purpose of the request
-  - Create a PPT: create a new presentation (from scratch, or from an existing pptx template)
-  - Edit a PPT: edit the user's uploaded PPT (local modifications, single-page beautification, etc.)
-  - Replicate a PPT: replicate a presentation from a non-pptx format (images, PDF, etc.) into pptd format
+   - Create a PPT: create a new presentation (from scratch, or from an existing pptx template)
+   - Edit a PPT: edit the user's uploaded PPT (local modifications, single-page beautification, etc.)
+   - Replicate a PPT: replicate a presentation from a non-pptx format (images, PDF, etc.) into pptd format
 
 2. Then determine the design direction
-  - Self-directed design: no preference, or only simple style constraints given; you need to fill in or create the design
-  - Design system: a preset design system from the skill (`reference/design_system/`) is specified, or the user provides a complete and detailed design scheme covering all color, font, layout, and component specifications
-  - Use a template: a template is provided and must be used
-  - Style transfer: a style reference source is provided (images, web pages, etc.)
+   - Self-directed design: no preference, or only simple style constraints given; you need to fill in or create the design
+   - Design system: a preset design system from the skill (`reference/design_system/`) is specified, or the user provides a complete and detailed design scheme covering all color, font, layout, and component specifications
+   - Use a template: a template is provided and must be used
+   - Style transfer: a style reference source is provided (images, web pages, etc.)
 
 3. Then determine the input type
-  - Topic only: only a PPT topic direction or content requirements for the presentation are given, with no concrete content
-  - Full document: the user provides a complete document (paper, research report, press release, etc.)
-  - Outline: the user provides a page-by-page outline, speech script, or similar content
-  * When the "user input type" is [Full document] or [Outline] and it is not specified whether expansion is allowed: since a page-by-page outline, speech script, or user document can hardly support the full content of a presentation, prefer using search to expand with more relevant material, cases, etc., unless the user explicitly says not to expand
+   - Topic only: only a PPT topic direction or content requirements for the presentation are given, with no concrete content
+   - Full document: the user provides a complete document (paper, research report, press release, etc.)
+   - Outline: the user provides a page-by-page outline, speech script, or similar content
+   * When the "user input type" is [Full document] or [Outline] and it is not specified whether expansion is allowed: since a page-by-page outline, speech script, or user document can hardly support the full content of a presentation, prefer using search to expand with more relevant material, cases, etc., unless the user explicitly says not to expand（扩展规则）
 
 4. Finally determine the exact page count
-  - If the user requests a specific page count, the user's requirement takes priority
-  - Page-by-page outline/script provided: match the number of pages in the outline/script
-  - When a complete and relatively structured document is provided: ask the user how much document content one page should cover, and give an estimated total page count; when only a topic is provided: suggest a recommended page count and confirm with the user
+   - If the user requests a specific page count, the user's requirement takes priority
+   - Page-by-page outline/script provided: match the number of pages in the outline/script
+   - When a complete and relatively structured document is provided: ask the user how much document content one page should cover, and give an estimated total page count; when only a topic is provided: suggest a recommended page count and confirm with the user
 
 #### Clarification and follow-up questions
 When any of the following situations arise, resolve them by asking the user (use the agent's ask/clarification tool when available)
@@ -78,155 +87,36 @@ Before generating, first read `reference/pptd.md` to understand the pptd format 
 #### Native depth (editable-first)
 Deliver presentations that stay editable in PowerPoint/WPS: real charts (PPTD `Chart`), real tables (`Table`), semantic shapes and connectors — not flat text blocks, not template fill-ins. Run the checklist in `reference/native-depth-checklist.md` before generating and before delivery; argument first, then design.
 
-#### Page audio & scripted shapes
-- **Page narration (`audio`)**: a page may declare `audio` (path relative to the deck root, or an http(s) URL resolved at export time) for per-page narration. Export injects the media part, `[Content_Types].xml` override, a slide-rels audio relationship, a hidden 1px playback shape, and a root `p:timing` narration sequence (`playFrom(0)`, auto-play), merged with any element-animation timing. After export, confirm the summary's `audioSlides`/`audioParts` match the deck.
-- **Boolean-constructed shapes**: for rings, notched cards, hollow forms, or combined arrows, build the custom path with `python3 "<skill-root>/scripts/boolean_path.py" --op <union|combine|intersect|subtract|fragment>` — geometries as JSON on stdin → SVG paths + viewBox for PPTD `shapeName: "custom"` (see `reference/boolean_shapes.md`).
+#### 按设计方向选配方
+读完 `reference/production-recipes.md` 再动手；四条主线的关键约束：
 
-#### Replicating a PPT
-- Analyze the images to estimate element positions, fonts and sizes, etc., and **replicate 1:1 as closely as possible**.
-- For parts that are difficult to make out, use methods such as grid lines and close-up views to improve understanding.
-- Replicate simple content in the image with elements; icons may be approximated with icons provided by Font Awesome. For content that cannot be approximated with icons or shapes, such as photos and avatars, use tools such as bash or python to crop and split the original image, then add the resulting image elements to the presentation
-
-#### Editing a PPT
-- Convert the user's uploaded pptx file to .pptd format
-- Review the converted pages (structure and key visual details). Read a few key pages individually afterwards.
-- Locate the pages to edit, and be careful not to affect parts outside the intended scope.
-> Conversion from pptx to pptd is not perfectly lossless. If the user later reports format errors, garbled content, etc., compare against the original pptx and repair the pptd with reference to the comparison
-
-#### Generating a PPT
-When generating a PPT, adopt different production approaches for different user [design directions]
-##### Self-directed design
-1. Read the design guide `reference/slides_categories.md`, and read the scenario document corresponding to the user's query
-2. Produce the presentation based on the above
-
-#### Generating content in other formats
-- When the user explicitly asks for an infographic, poster, or a highly visual single-page design, read `reference/general-poster.md` and implement it as a single-page or few-page editable PPTD; when the user only asks for an image, still build it with PPTD first, then output the image via screenshot or rendering. Do not load this reference file for ordinary PPT requests.
-
-##### Design system
-1. Read the general constraints section of the `reference/slides_categories.md` guide, and read the scenario document corresponding to the user's query as the design foundation
-2. Read the specified design system as the presentation style: either the user-provided design scheme, or the matching preset under `reference/design_system/` (search by name / path the user specified; prefer the folder's `design.md` when present). It is strictly forbidden to reference or mix in other design styles
-3. Produce the presentation with reference to the above
-4. Do not auto-pick a preset during self-directed design; only use `reference/design_system/` when a preset is explicitly specified
-
-##### Using a template
-1. Convert the user's uploaded pptx file into pptd form
-2. Review the converted pages to understand the template's visual style (color scheme, font style, element characteristics, layout characteristics, content density, etc.)
-3. Identify page types; focus on reading special pages such as the cover, summary pages, and section dividers (single-page screenshots, .page files), extracting their page layouts, content structures, reusable components (icons, shapes, smartart, reusable body layout schemes, etc.), and element styles (e.g., whitespace/line/card separators, square/rounded corners, etc.)
-4. Produce the presentation using the template
-
-##### Style transfer
-1. Analyze the reference file's visual style (color scheme, font style, element characteristics, layout characteristics, content density, etc.), page layouts, content structures, reusable components (icons, shapes, smartart, reusable body layout schemes, etc.), and element styles (e.g., whitespace/line/card separators, square/rounded corners, etc.).
-- If the user provides a style reference URL, do not only read the text content; refer to and learn from the page's visual effect more to help understand the style
-2. Produce the presentation using the reference file's style characteristics. You are encouraged to reuse illustrations, fonts, font-size hierarchies, elements, etc. from the original pdf/url
-
-##### Images and Visual Materials
-1. Images are an effective way to enrich a presentation's visual impact. Appropriate images should be used not only on covers and section dividers, but also on body pages to enrich the page, aid understanding, or support decision-making
-2. Images are used to show concrete subjects, explain content, provide evidence, or establish a scene. Logos, icons, decorative textures, and very small thumbnails do not count as substantive imagery.
-3. When a page involves products, people, places, buildings, events, cases, interfaces, experimental subjects, or spatial environments, prioritize corresponding real images or screenshots. If real images and screenshots cannot be obtained, generated images may be used instead.
-4. Image priority: images provided by the user; images from official websites, official reports, and credible sources; searched images that are directly relevant to the content; images generated for conceptual expression or atmosphere.
-5. After deciding which images are needed, complete image search, generation, and downloading in a batch before designing pages around their proportions. Save images in the `media` directory, keep them clear, and never stretch or distort them.
-6. Analytical, technical, and academic PPTs should use corresponding evidence images when products, experiments, interfaces, cases, or on-site materials are available. Do not reduce every page to text, color blocks, and shapes.
-7. Do not add irrelevant images merely to meet a quantity target. Every image must be directly relevant to the page's conclusion or communication goal.
-
-##### Content Guidelines
-1. Language style: unless the user explicitly requests otherwise, strictly avoid overly abstract expressions and uncommon metaphors
-- Do not overuse metaphors, slogans, or abstract jargon such as distribution, an N-step argument, everything at a glance, a closed loop, hands-on practice, verification, deconstruction, second-class citizens, poison pills, or wall clocks
-- Do not use common AI phrasing such as “not X, but Y,” “X is Y,” “why / based on what / how,” “key takeaway,” or “N battlefronts / paths”
-- Do not use overly colloquial expressions such as “where should the ammunition go,” “the Nth thing,” “can't pick the right one,” or “cannot be used as X”
+- **Self-directed design**：读 `reference/slides_categories.md` 及对应场景文档后自行设计；**不要自动套用** `reference/design_system/` 预设。
+- **Design system**：用户指定方案或匹配预设（优先其 `design.md`）；**严禁混入其它设计风格**。
+- **Using a template**：先转 pptd，再读封面/摘要/章节页等特殊页，提取布局、组件与元素风格后复用。
+- **Style transfer**：分析参考件视觉风格（色彩/字体/元素/布局/密度）；给了 URL 时看视觉而不只读文字。
+- **复制（Replicating）**：1:1 复刻；难辨认处用网格线/放大图辅助；照片类素材裁剪原图后再入页面。
+- **编辑（Editing）**：转 pptd → 复核页面 → 只改目标页，不动范围外内容；转换非无损，报错时对照原 pptx 修。
+- 信息图/海报等单页强视觉需求读 `reference/general-poster.md`；普通 PPT 请求不要加载它。
+- 页面旁白 `audio`、布尔构造形状（`scripts/boolean_path.py`）、图片素材优先级、内容语言红线：见 `reference/production-recipes.md`。
 
 ### Blank-PPTX rebuild safeguard
 
-When deeply redesigning an existing PPTX while preserving its content, **do not use a copy-and-overlay workflow**. Do not copy the original PPTX and then delete or cover its shapes with new objects: complex slides may retain stale `timing`, `custDataLst`, `extLst`, group, relationship, or placeholder nodes, causing PowerPoint repair prompts, unreadable content, or duplicated text.
-
-Use this safe route instead:
-
-1. Treat the original PPTX as read-only source material for text, images, and visual reference.
-2. Create a genuinely blank PPTX (or a fresh PPTD project) and add new slides and objects from scratch.
-3. Rebuild text as explicit text boxes and compare content at `slide → shape → paragraph → run → text` granularity. Do not validate preservation only by shape count or a flattened text list.
-4. Reuse source images only by extracting/copying their media bytes into new picture relationships. Do not copy whole slide XML or stale `.rels` files.
-5. Keep one centralized design-token palette. Do not mix retained legacy colors with new design colors unless the legacy color is part of an image's intrinsic content.
-6. Before delivery, run structural validation, render every slide to PNG, inspect the images, and open the generated PPTX in PowerPoint. A file that can be parsed by a custom reader but cannot open in PowerPoint is not deliverable.
-7. If raw OOXML parts are added, removed, or renamed, update `[Content_Types].xml` and all package/slide relationships together. Preserve extension nodes only when intentionally carrying the corresponding part; otherwise omit them from a fresh package.
-
-For a blank-PPTX route using officecli, prefer `officecli create`, `add --type slide`, `add --type shape|picture|connector`, `view screenshot`, and `validate`. For a PPTD route, prefer the normal `pages/` + `media/` project workflow and export only after PPTD validation and visual QA. The original PPTX must remain untouched.
+When deeply redesigning an existing PPTX while preserving its content, **do not use a copy-and-overlay workflow** — copying the original and deleting/covering its shapes can retain stale `timing`/`custDataLst`/`extLst`/group/relationship nodes and make PowerPoint prompt for repair. 安全路线（原 PPTX 只读 → 建空白件从零重建 → 逐 run 比对文本 → 只搬媒体字节 → 单一 design token → 交付前渲染逐页检查 → OOXML 部件增删改必须同步 `[Content_Types].xml` 与全部 rels）与 officecli 路线细节见 `reference/blank-pptx-rebuild.md`。
 
 ### step4. PPT validation
-1. Validate the generated pptd against the format definition in `reference/pptd.md` (required fields, types, bounds, theme tokens, resource paths, etc.) and repair issues over multiple rounds
-2. Visual review with exported page images — **required before PPTX export when the model supports image input (multimodal)**:
-   - Run `scripts/export_images.py`. It loads the deck into the **local neo-ppt editor** (same offline mirror as `serve`), chooses 导出 → 图片, downloads the images ZIP, unzips it, and stitches all pages into one overview image. Needs Chromium via `agent-browser`, but **does not** call `www.kimi.com`.
-
-     ```bash
-     python3 "<skill-root>/scripts/export_images.py" \
-       /abs/path/project/deck.pptd \
-       --output /abs/path/project/.qa-images
-     ```
-
-     `<skill-root>` 是本 skill 的安装目录（`scripts/` 的父目录）——按当前 agent 环境的 skill 目录解析，不要硬编码本机绝对路径；`export_images.py` / `export_pptx.py` 都位于 `<skill-root>/scripts/` 下。正文其余处写 `scripts/…` 的即为相对本目录的同一脚本。
-
-     The script prints a JSON summary mapping each stitched label (`P1`…`Pn`, 1-based page order) to its `.page` file.
-   - Read the stitched overview image (`.qa-images/overview.jpg`) and check every page against this list:
-     1. 图片是否清晰、不变形（无拉伸、压缩、模糊）
-     2. 文字是否压在关键画面（人脸、产品主体、Logo 等）上
-     3. 元素坐标是否超出页面边界
-     4. 边界与配色对比是否足够（文字与背景、相邻色块之间）
-     5. 排版是否统一（对齐、间距、字号层级、页边距）
-     6. 文字是否可能溢出文本框（文本过长、行距过密、字号过大）
-     7. 内容是否被上层元素遮挡
-   - For any suspicious page, read its full-resolution image (`.qa-images/pages/<n>.jpeg`) to confirm the problem before editing.
-   - Fix issues in the corresponding `.page` file, then re-run `scripts/export_images.py --force` and review the new overview; repeat until every page passes.
-   - Do not export the PPTX until the visual review passes. `.qa-images/` is an intermediate QA artifact and may be deleted after delivery.
-3. When the model cannot read images, fall back to a structural review of the generated pages (bounds, overflow-prone long text, contrast, hierarchy, layout density) over multiple rounds, and state that image-based visual QA was skipped.
+1. 按 `reference/pptd.md` 的格式定义校验生成的 pptd（必填字段、类型、边界、主题 token、资源路径），多轮修复。
+2. **导出 PPTX 之前必须做视觉复核**（模型支持读图时）：跑 `scripts/export_images.py` 生成拼接总览图，逐页核 7 项（清晰度/文字压画面/越界/对比度/排版统一/文本溢出/遮挡），可疑页读全分辨率图确认后改页重跑，**全部通过才允许导出 PPTX**。命令、清单、多轮修复流程见 `reference/export-and-qa.md` §1。
+3. 模型不能读图时退化为结构复核（边界、易溢出长文本、对比、层级、密度），并**显式声明跳过图像 QA**。
 
 ### step5. PPT output and delivery
-1. Always produce a self-contained project directory. Keep the `.pptd` manifest and every referenced dependency together; never deliver a standalone manifest without its referenced files. Use this layout unless an existing project already has a valid equivalent structure:
 
-   ```text
-   deck/
-     deck.pptd
-     pages/
-       *.page
-     media/
-       *                # when the deck has local media
-     deck.pptx          # generated by default
-   ```
+交付契约（细节与导出命令见 `reference/export-and-qa.md` §2–§6）：
 
-2. Generate the `.pptx` by default after PPTD validation, even when the user only asks to create or edit a presentation. Skip PPTX export only when the user explicitly requests PPTD-only output or the environment cannot run the exporter; in the latter case, report the exact blocker and still deliver the complete PPTD project.
-3. Deliver with normal clickable local links using absolute paths. In the final response, link all of the following:
-   - the project directory;
-   - the `.pptd` manifest;
-   - the `pages/` directory and `media/` directory when present;
-   - the generated `.pptx` file.
-4. PPTX conversion: use `scripts/export_pptx.py`. **Default path is local patched official WASM** (`scripts/local-export/export-pptd.mjs --no-sign`): no cookie, no signature API, no browser UI. Optional `--browser` uses the **local** neo-ppt mirror (same as `serve`), still offline — not `www.kimi.com`.
-5. Default PPTX options:
-   - page transition: `fade` (淡入淡出), written to every slide after export;
-   - font embedding: available on the browser path; local WASM path prioritizes reliability over embed;
-   - override with `--transition none` or force browser UI with `--browser`.
-6. Export command:
-
-   ```bash
-   # preferred: local patched WASM (offline)
-   python3 "<skill-root>/scripts/export_pptx.py" \
-     /abs/path/project/deck.pptd \
-     --output /abs/path/project/deck.pptx
-
-   # optional: local neo-ppt browser UI (also offline)
-   python3 "<skill-root>/scripts/export_pptx.py" \
-     /abs/path/project/deck.pptd \
-     --output /abs/path/project/deck.pptx --browser
-   ```
-
-   A project directory may be passed instead of the manifest only when it contains exactly one `.pptd` file.
-   Existing output files are not overwritten unless `--force` is passed.
-7. Offline model (本地编辑器 + 本地导出):
-   - **PPTX export (default)**: local patched WASM via `scripts/local-export/export-pptd.mjs --no-sign`. Canonical binary: package `editor/neo-ppt/assets/pptd_wasm_bg-DPPWdROu.wasm` (skill install copies it into `scripts/local-export/pptd_wasm_bg.wasm`). Requires **Node.js 18+** only.
-   - **Image QA / visual review**: `scripts/export_images.py` drives the **local** neo-ppt editor via agent-browser (Chromium required; no `www.kimi.com`).
-   - **Manual edit / preview**: `npx open-kimi-ppt-skill serve` serves the same offline neo-ppt mirror.
-   - Browser PPTX path (`--browser`) uses the same local editor host; auto-installs `agent-browser@latest` when missing/outdated; **PyYAML** auto-installed with `pip --user` when missing; image QA additionally auto-installs Pillow and websocket-client.
-   - Local PNG/JPEG/GIF/SVG files inside the PPTD project are resolved by the local exporter / injected as data URLs for the editor host.
-   - Do not claim PowerPoint/WPS/Keynote playback compatibility solely because ZIP validation succeeds.
-8. After export, verify that the output exists and report the generated path. Confirm that every slide has exactly one root-level fade transition in valid CT_Slide order (`cSld`, optional `clrMapOvr`, `transition`, optional `timing/extLst`) and that the PPTX ZIP passes integrity checks. A byte-string search for `<p:fade>` is insufficient because Office ignores transitions nested inside `cSld`. For higher-risk decks, additionally inspect font parts and representative rendered/opened pages as appropriate. When any page declares `audio`, additionally confirm the summary reports matching `audioSlides`/`audioParts`, the zip contains `ppt/media/audio*.{ext}` with a `[Content_Types].xml` override, each audio slide carries a slide-rels audio relationship, and exactly one root-level `p:timing` per slide (narration merged with animation timing).
-9. When the user wants to open, edit, save, or export a PPTD project manually, start the local browser editor with `npx open-kimi-ppt-skill serve`. Ask the user to open `http://127.0.0.1:55173/` and authorize the complete PPTD project directory. Use a Chromium-based browser for writable access; folder-upload fallback is read-only. The host serves the **offline neo-ppt mirror** plus local patched WASM export — no `www.kimi.com`. Remote images or fonts referenced by the deck may still be fetched from their hosts.
-10. After completing and delivering any presentation, always end the final response with a concise optional next step telling the user that they can run `npx open-kimi-ppt-skill serve` to view or edit the PPTD project, configure slide transition animations, and export PPTX manually. Keep this reminder in addition to, not instead of, the required project and file links.
-11. Element animations (`page.animations` in PPTD — entrance / emphasis / exit / motion-path; see `reference/pptd.md` §6): use them only when the user explicitly requests animations, or when the deck is clearly intended for live presentation / slideshow playback and animation provides a clear benefit for staged disclosure, process demonstration, causal explanation, pacing, visual impact, or brand storytelling. By default, do not add element animations to reading-oriented, self-study, print, or primarily send-and-browse decks. Prefer 1–3 animation groups per page and simple effects such as fade, fly, and zoom. This is separate from the default PPTX slide-level fade page transition written by `export_pptx.py`.
-12. Speaker notes (`notes` on each `.page`): use them only when the user explicitly requests them; otherwise, do not add them.
-13. Parallel tool calls: during PPT production, make tool calls in parallel whenever possible; in each round, write multiple page files in parallel to reduce the number of steps.
+1. **默认双产物**：可自包含的 PPTD 项目目录（`.pptd` + `pages/` + `media/`，缺一不可单独交付 manifest）**加上**本地生成的 `.pptx`。仅当用户明确要 PPTD-only 或环境跑不了导出器才跳过（后者须报出具体阻塞项，仍交付完整 PPTD 项目）。
+2. **目录结构**：`deck/` 下放 `deck.pptd`、`pages/*.page`、`media/*`（有本地媒体时）、`deck.pptx`（默认生成）。
+3. **交付链接**：用绝对路径给可点击的本地链接——项目目录、`.pptd` 清单、`pages/` 与 `media/` 目录（存在时）、生成的 `.pptx`。
+4. **导出默认值**：导出器为 `scripts/export_pptx.py`，默认走本地 patched WASM（`scripts/local-export/export-pptd.mjs --no-sign`，离线、无 cookie/签名）；`--browser` 走本地 neo-ppt 镜像（同样离线）。默认给每页写 `fade` 页面切换；可用 `--transition none` 关掉。已存在输出文件不加 `--force` 不覆盖。
+5. **导出后核验**：确认产物存在并报路径；每页恰有一个根级 fade transition（合法 CT_Slide 顺序），ZIP 完整性通过（字节搜 `<p:fade>` 不足以证明，Office 会忽略 `cSld` 内嵌套的 transition）；有 `audio` 的页还要对 `audioSlides`/`audioParts` 与 `p:timing` 条数。
+6. **Element animations** (`page.animations` in PPTD — entrance / emphasis / exit / motion-path; see `reference/pptd.md` §6): use them only when the user explicitly requests animations, or when the deck is clearly intended for live presentation / slideshow playback and animation provides a clear benefit for staged disclosure, process demonstration, causal explanation, pacing, visual impact, or brand storytelling. By default, do not add element animations to reading-oriented, self-study, print, or primarily send-and-browse decks. Prefer 1–3 animation groups per page and simple effects such as fade, fly, and zoom. This is separate from the default PPTX slide-level fade page transition written by `export_pptx.py`. **Speaker notes** (`notes` on each `.page`): use them only when the user explicitly requests them; otherwise, do not add them.
+7. **手工编辑入口**：When the user wants to open, edit, save, or export a PPTD project manually, start the local browser editor with `npx open-kimi-ppt-skill serve`. Ask the user to open `http://127.0.0.1:55173/` and authorize the complete PPTD project directory. Use a Chromium-based browser for writable access; folder-upload fallback is read-only. After completing and delivering any presentation, always end the final response with a concise optional next step telling the user that they can run `npx open-kimi-ppt-skill serve` to view or edit the PPTD project, configure slide transition animations, and export PPTX manually. Keep this reminder in addition to, not instead of, the required project and file links.
+8. **Parallel tool calls**: during PPT production, make tool calls in parallel whenever possible; in each round, write multiple page files in parallel to reduce the number of steps.
