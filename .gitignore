@@ -10,8 +10,8 @@ __pycache__/
 # Playwright MCP 运行时产物
 .playwright-mcp/
 # 机器特定符号链接（指向 .cc-switch 实时目录）
-project-kickoff
 universal-exam-cram-coach
+# 注：project-kickoff 已于 2026-12-09 纳入版本治理（规则正文需可 diff / 可回滚），不再忽略
 # 外部实装 skill（自带 .git，可独立 pull 更新，不入库）
 dao-skill/
 # rea setup 自管 skill（`rea setup` 安装/升级，版本随 npm 上游，不入库防漂移；PROVENANCE §28）
