@@ -45,9 +45,25 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - 复制 `pre-commit.sh.template` → `scripts/pre-commit.sh`、`install-hooks.bat.template` → `scripts/install-hooks.bat`（去掉 `.template`）。
 - 运行 `install-hooks.bat`（或手动 `cp scripts/pre-commit.sh .git/hooks/pre-commit`）安装钩子。
 
+### 4.5 存量项目改造（目标已有文档/钩子时必做，接口不一致是常态）
+
+`doc_standards_check.py` 读的是 `scripts/pre-commit.sh`；存量项目常把钩子体内联在 `install-hooks.sh` 的 heredoc 里，只在 `.git/hooks/` 生效而源码树中不可见。此时第三道要么无处可挂、要么装了也验不到。逐项探测并改造：
+
+| 探测 | 改造 |
+|---|---|
+| `scripts/pre-commit.sh` 缺失，但 `install-git-hooks.sh` / `install-hooks.sh` 内有 `cat > .*hooks/pre-commit` heredoc | 把 heredoc 体抽成 `scripts/pre-commit.sh`（入库、可 review），安装器退化为 `cp` + `chmod`，补第三道调用 |
+| 钩子体已存在但只挂两道 | 在 `doc_sync` 之后追加 `doc_standards_check.py`，再重装钩子 |
+| 脚本早已存在于目标 `scripts/` 但与本 skill 版本不同 | `diff` 判定：目标版是同源超集（含本 skill 没有的函数）→ **保留目标版**，并把差异记入报告；目标版缺修复 → 用本 skill 版覆盖（先备份） |
+| 已有 `DOCUMENTATION_STANDARDS.md` | 只核对登记表覆盖与门禁表引用，不重写 |
+| 根目录 `.md` 多于登记表 | 逐条补登（角色 + 单一事实来源），这是 doc_standards_check 会立即报红的项 |
+
+**顺序约束**：先 4.5 再 4——`doc_standards_check` 一旦分发就立即生效，接口没对齐时它会红在「缺少 scripts/pre-commit.sh」，而不是红在真正的文档问题上。
+
 ### 5. 机械验证（完成门）
 
 - 跑 `python scripts/pool_cleanup_check.py --check`、`python scripts/doc_standards_check.py --check`、`python scripts/doc_sync.py --check`（完整档）三检查全绿。
+- **反向验证（必做，不以全绿为完成）**：每道门禁各做一次 falsify——构造一个它应当拦下的违规，确认它变红（`EXIT=1`），再逐字节还原并确认恢复绿。三检查全绿只证明「现在没问题」，不证明「将来有问题会红」；未做 falsify 的门禁不能记作已验证。
+  - 最短三例：新增一个未登记的根级 `.md`（doc_standards 应红）；从 `pre-commit.sh` 删掉某道调用语句（doc_standards 应红——**保留头部注释仍然必须是红的**，否则该检查是子串匹配的绿而漏）；活跃表插一行 `✅`（pool_cleanup 应红）。
 - 跑 `sh .git/hooks/pre-commit` 实测 EXIT=0。
 - 目标项目有 pytest 的：全量测试 + 覆盖率门槛确认。
 
@@ -62,6 +78,7 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - **输入契约**：`target`（目标项目目录，必填）+ `reference`（范式目录，可选，缺省用 skill 内置模板）。
 - **输出契约**：核心文档 + `scripts/` 三道检查 + pre-commit 挂载 + 验证报告（差距→改动→验证）；不 commit/push。
 - **消费方**：目标项目的 pre-commit 钩子（每次提交的机械门禁）；后续 kickoff 会话的预检（TO-TICKETS 活跃表读取）与收尾（TO-TICKETS 归档、Neat 文档核对）。
+- **能力边界（不要越界承诺）**：三道门禁只覆盖机械层——标记数字、登记集合、结构上限、清出状态。**叙述层缺陷（ADR 正文与自身修订记录脱节、PROJECT_REFERENCE 越界承载技术细节、跨文档同一事实过期）不在任何机械门禁的覆盖内**。这些靠 code-review 的 Standards 轴与 neat-freak 收尾核对；本 skill 的报告须在「已知局限」里如实标注本轮未覆盖的叙述层问题，不得因「门禁全绿」而声称文档健康。
 
 ## Output Protocols
 
@@ -72,10 +89,11 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - 目标项目：<路径> | 档位：<标准档/完整档>
 - 范式来源：<reference 路径 | skill 内置模板>
 - 差距清单：<缺的文档/脚本逐项>
-- 补建/修改：<文档与脚本逐个列出，标注 新建/修改/核对通过>
-- 机械验证：三检查各自 OK/FAIL + pre-commit 实测 EXIT + pytest 结果
+- 补建/修改：<文档与脚本逐个列出，标注 新建/修改/核对通过/保留目标版>
+- 存量改造：<钩子体抽离 / 门禁补挂 / 脚本版本取舍 等逐项，无则写「无」>
+- 机械验证：三检查各自 OK/FAIL + falsify 三例各自红/绿 + pre-commit 实测 EXIT + pytest 结果
 - 未执行：<commit/push 等未做动作>
-- 已知局限：<目标项目特有的偏差或未覆盖项>
+- 已知局限：<叙述层未覆盖项（ADR 脱节/双写/过期事实等）与目标项目特有偏差>
 ```
 
 文档清单表登记规则：登记名 = 根目录 `.md` 裸文件名（反引号包裹，如 `` `AGENTS.md` ``）；含路径引用（如 `docs/x.md`）只校验存在性、不入登记集合；跨仓库外部参考（如范式出处）进 doc_standards_check 的 `_KNOWN_EXTERNAL` 白名单。
@@ -107,4 +125,6 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 4. 断言：`sh .git/hooks/pre-commit` EXIT=0；负向——新增未登记根级 `.md` 或活跃表置 ✅ → EXIT=1
 5. 完整档追加：`CODE_WIKI.md`（§3 文件树含 `scripts/*.py` 引用）+ 复制 `doc_sync.py`，断言 `doc_sync --check` 输出「同步 OK」
 
-回滚：本 skill 目录在 `~/.zcode/skills` 仓库中为未跟踪状态，改动无法用 git 回滚——修改前先 `cp -r` 备份到 `D:\tmp\doc-scaffold-backup-<日期>`，回滚以备份为准。
+回滚：本 skill 目录在 `D:\Deepseek harness\.dsh\skills` 仓库中**已被 git 跟踪**（`git log -- doc-scaffold/` 可见历史），改动可用 git 回滚；另在 `D:\tmp\doc-scaffold-backup-<日期>` 留一份备份作为第二回滚点。
+
+改脚本/模板后**必须重跑 falsify**，不能以「三检查全绿」收工——绿只说明当前无违规，不说明违规时它会红。改动前先确认补丁真的落盘：PowerShell 的 `-replace` 会把 `$1` / `` `n `` 提前展开，替换可能静默失败（本次实证），用 `.Replace()` 或改完立刻 grep 验证。

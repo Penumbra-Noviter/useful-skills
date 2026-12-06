@@ -205,8 +205,15 @@ def _check_precommit_hooks(text: str, root: Path) -> list[str]:
     if not hook.is_file():
         return [f"缺少 {PRE_COMMIT}（pre-commit 钩子安装源，门禁挂载载体）"]
     content = hook.read_text(encoding="utf-8")
+    # 只认「实际调用行」：剔除整行注释后再比对。钩子体头部习惯逐条列出三道门禁
+    # 脚本名，若按全文子串判定，删掉真正的调用语句检查仍绿——那是绿而漏（本检查
+    # 的初版就是如此，被 falsify 实验打出来的真实缺陷）。
+    code_lines = [
+        line for line in content.splitlines() if not line.lstrip().startswith("#")
+    ]
+    code = "\n".join(code_lines)
     for name in REQUIRED_HOOKS:
-        if name not in content:
+        if name not in code:
             violations.append(
                 f"pre-commit.sh 未调用门禁脚本 {name}——新增门禁须挂钩（scripts/install-hooks.bat 重装到 .git/hooks/pre-commit）"
             )

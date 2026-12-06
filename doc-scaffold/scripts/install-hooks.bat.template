@@ -4,12 +4,22 @@ REM Source lives in scripts/pre-commit.sh (version-controlled). .git/hooks/ is N
 REM committed, so re-run this script after cloning / re-initializing the repo.
 REM The hook runs under Git for Windows' sh.
 REM NOTE: keep this file ASCII-only so it parses correctly under any Windows codepage.
+REM
+REM Contract: scripts/pre-commit.sh is the SINGLE source of the hook body and MUST be
+REM committed. Never inline the hook body into this installer's heredoc - a hook body
+REM that lives only inside install-*.sh cannot be reviewed, and doc_standards_check.py
+REM (which reads scripts/pre-commit.sh) cannot verify the third gate.
 
 setlocal
 cd /d "%~dp0\.."
 
 if not exist .git\hooks (
     echo [hooks] ERROR: .git\hooks not found ^(not a git repo root?^)
+    exit /b 1
+)
+
+if not exist scripts\pre-commit.sh (
+    echo [hooks] ERROR: scripts\pre-commit.sh not found ^(hook body is its only source; commit it^)
     exit /b 1
 )
 
