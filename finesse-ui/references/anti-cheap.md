@@ -194,3 +194,7 @@ Before shipping, answer honestly:
 10. **CJK clean?** (Chinese copy only) No `——` / `……` flourish abuse, one punctuation system per string, explicit CJK font stack, body line-height ≥1.75 — and no 中文 AI 口癖 (稳稳接住 / 单字动词 / 夸张比喻 / 提升立意 / 不是 X 而是 Y / 砍一刀收口闭环 / 每句拆成分点).
 
 Any "no" is unshipped work.
+
+## 5. Brand-locked pages (DESIGN.md exemption)
+
+When the page is built from a locked design source (`design-md/` → `references/design-md.md`), palette-level default-tells are pre-empted by the brand's real tokens — a locked Apple page may legitimately use `#fff`, and the brand's palette/type picks override §2's defaults. **Structural tells still apply unchanged**: em-dashes, identical icon+title+text grids, an eyebrow on every section, fake-precise metrics, div-based fake screenshots, zero imagery on an image-implied brief. When the audit records a palette exemption, name the token that justified it — "the brand does it" is not a reason without a DESIGN.md.

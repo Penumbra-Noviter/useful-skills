@@ -305,21 +305,9 @@ Rules:
 
 ## 5. THE PREMIUM SUBSTRATE (Why It Reads as Expensive)
 
-The difference between a cheap page and an expensive one is mostly a thin physical layer, applied consistently. Full recipes and exact values in `references/design-dna.md`. The non-negotiables below are the **brand** substrate.
+Cheap vs expensive is a thin physical layer applied consistently. **Brand substrate:** grain · vignette · `clamp()` display type with negative tracking + extreme weight contrast · layered z-index (engine 0 · grain 1 · content 5). **Universal craft floor — product too:** translucent hairline borders · no pure `#fff`/`#000` · color lock (one accent owns the page; audit every component).
 
-> **Register note.** The last three bullets — **translucent borders**, **no pure `#fff`/`#000`**, **color lock** — are the *universal craft floor*: they hold for **product/dashboard** too. The first four — **grain, vignette, `clamp()` type tension, layered hero z-index** — are **brand-only**; a dashboard replaces them with the product substrate in `references/product-ui.md` §0 (premium surfaces/cards, KPI tiles, fixed type scale, feedback motion). Don't apply brand grain/vignette/giant-type to a dashboard.
->
-> **Locked design system?** A DESIGN.md as design source (`references/design-md.md`) overrides the palette/type picks in this section with the brand's own tokens. The craft floor still holds — except where the brand deliberately uses pure `#fff`/`#000`; then those values are locked-in and exempt, and the audit notes it.
-
-- **Grain** — a fixed SVG `feTurbulence` noise layer at `opacity .025–.05`. Static, but kills the flat "vector slop" look. (Light pages too, lower opacity.)
-- **Vignette** — a radial-gradient darken on dark heroes to create an optical focal point.
-- **Type tension** — display headings at `clamp()` with **negative tracking** (`-.02 to -.045em`) and `line-height .86–.95`; extreme weight contrast against a light body (e.g. 900 against 300). Tight, large, confident.
-- **Layered z-index** — engine(0) · grain(1) · vignette · content(5). Depth, not flatness.
-- **Translucent borders** — `rgba(255,255,255,.07–.22)` on dark, `rgba(0,0,0,.06–.08)` on light. Never a hard `#333` line.
-- **No pure `#fff` / `#000`.** Tint every neutral a few points toward the brand hue.
-- **Color lock (mandatory):** once an accent is chosen, it owns the whole page. No surprise teal badge on a rose page. Audit every component before shipping. If the brief actually asks for a swappable/multi-theme experience instead of one locked palette, see `references/theming.md` — the token-role and hardcoded-color pitfalls there are different from a single-palette build.
-
-> Internally reason in **OKLCH** for palettes (perceptual consistency, easy light/dark pairing), even if you emit hex. Design light and dark together; test contrast in each — never just invert.
+Exact values, recipes and the register fork (brand here vs `references/product-ui.md` §0 for dashboards) live in `references/design-dna.md` — **never pour grain / vignette / giant hero type / dark-default into a dashboard**. A locked `DESIGN.md` (`references/design-md.md`) overrides the palette/type picks here — the craft floor still holds except deliberately locked pure white/black, and the audit notes it; swappable multi-theme briefs go to `references/theming.md`. Reason in **OKLCH** for palettes, and design light + dark together.
 
 ---
 
@@ -351,38 +339,21 @@ Assemble per `references/page-skeleton.md` — the canonical sequence (HERO → 
 
 ## 8. THE CHEAPNESS BLACKLIST
 
-Before declaring done, scan against `references/anti-cheap.md` — the merged anti-slop list (AI tells + absolute bans + reflex-reject fonts/palettes/aesthetics). The headline offenders:
-
-- **em-dashes** in copy as a flourish — banned outright (the single most-violated tell).
-- **gradient text**, default **glassmorphism**, side-stripe card borders, **AI-purple glow**.
-- **eyebrow on every section**, numbered `01 · 02 · 03` markers as default architecture.
-- **identical card grids** (icon + title + text × 6), div-based fake screenshots / fake dashboards.
-- **fake-precise numbers** (`92%`, `4.1×`) with no real source.
-- **default-category palette** (beige+brass for craft, purple-glow for AI/SaaS) — name it, reject it.
-- **`Inter`/`Fraunces`/`Instrument Serif` as unexamined defaults** — fine if chosen with a reason, a tell if reached for blindly.
-- **zero imagery** on an image-implied brief (food, hotel, fashion, travel) — that's a bug, not minimalism.
-
-> **Brand-locked pages** (design source from `design-md.md`): palette-level default-tells are pre-empted by the brand's real tokens — a locked Apple page may legitimately use `#fff`. Structural tells (em-dashes, identical grids, eyebrow everywhere, fake metrics) still apply unchanged.
+Before declaring done, scan `references/anti-cheap.md` — the merged anti-slop list (AI tells + hard bans + reflex-reject fonts/palettes/aesthetics). Headline offenders: **em-dashes as a copy flourish** · gradient text · default glassmorphism · side-stripe card borders · AI-purple glow · an eyebrow on every section · `01 · 02 · 03` as default architecture · identical icon+title+text card grids · div-based fake screenshots · fake-precise metrics with no real source · default-category palettes · `Inter`/`Fraunces`/`Instrument Serif` picked blindly · zero imagery on an image-implied brief. Brand-locked pages: palette exemption per `anti-cheap.md` §5 — structural tells are never exempt.
 
 ---
 
 ## 9. PERFORMANCE & ACCESSIBILITY GUARDRAILS
 
-- Animate `transform`/`opacity` only; never `top/left/width/height`. `will-change` sparingly. Micro-interaction values and recipes (curves, durations, springs, origins, the should-it-animate gate): `references/motion.md`.
-- `prefers-reduced-motion`: stop canvas loops, freeze grain, swap to static. **Mandatory on every animated page — no exceptions, decorative motion included.** A page that animates without a reduced-motion terminal state is shipping broken.
-  - **Capability-probe pattern (the ship-ready shape):** read the probes once at the top — `const RM = matchMedia('(prefers-reduced-motion:reduce)').matches; const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;` — then branch **per effect**: `if (RM) <set final state> else <animate>`. Gate pointer-dependent motion (magnetic buttons, cursor followers, hover accordions) behind `FINE` so it never fires on touch. Pair with the CSS backstop `@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}`. Every hand-built chart draw-in ships its terminal state the same way (`chart-crafting.md` §6).
-- Color contrast WCAG AA: body ≥ 4.5:1, large text ≥ 3:1. Includes buttons over photos (add scrim/stroke), placeholders, focus rings.
-- Visible focus states on every interactive element. Nav and CTAs reachable by keyboard.
-- Core Web Vitals: lazy-load heavy engines, `min-h-dvh` over `100vh` on mobile, responsive images (WebP/AVIF), CLS < 0.1.
-- Mobile collapse declared explicitly per multi-column section. Touch targets ≥ 44px.
+Animate `transform`/`opacity` only — never `top/left/width/height`. A `prefers-reduced-motion` terminal state is **mandatory on every animated page, decorative motion included**; gate pointer-dependent motion behind `(hover:hover) and (pointer:fine)`. WCAG AA contrast (body ≥ 4.5:1, large text ≥ 3:1, including buttons over photos and placeholders), visible focus on every interactive element, touch targets ≥ 44px, Core Web Vitals（CLS < 0.1、移动端 `min-h-dvh`、响应式图 WebP/AVIF）, heavy engines lazy-loaded. Ship-ready code shapes (capability probes, CSS backstop, per-chart draw-in) and the full a11y/perf checklists: `references/preflight.md` §G–§H · `references/motion.md` · `references/chart-crafting.md` §6.
 
 ---
 
 ## 10. PRE-FLIGHT CHECK
 
-Run the full checklist in `references/preflight.md` before saying "done." It merges the substrate check, the cheapness scan, the spectacle-claimed verification, the register-fit gate (§L), and the a11y gates. If any hard rule fails, it is shipping broken work — fix before delivery.
+Run the full checklist in `references/preflight.md` before saying "done" — it merges the substrate check, the cheapness scan, the spectacle-claimed verification, the register-fit gate (§L) and the a11y gates (§G). Any hard rule failing is shipping broken work.
 
-**Verify in bounded passes, not a loop** (from impeccable's QA discipline, Apache-2.0): build fully → inspect **once** with a batched round (desktop + mobile together — screenshot, `detect.mjs`, by-eye) → fix everything it shows in **one batch** → confirm with **at most one more round** → stop. Open-ended self-QA burns budget re-checking what the finish handoffs already covered; the pre-flight gates run inside that bounded loop, not instead of it.
+**Verify in bounded passes, not a loop:** build fully → inspect **once** with a batched round (desktop + mobile together) → fix everything it shows in **one batch** → confirm with **at most one more round** → stop. Open-ended self-QA burns budget re-checking what the finish handoffs already covered; the pre-flight gates run inside that loop. Rationale and the full procedure: `references/preflight.md` §M.
 
 ---
 

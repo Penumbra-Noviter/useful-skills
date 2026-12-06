@@ -131,6 +131,10 @@ These don't affect visual output but are what get noticed after launch:
 
 ---
 
+## M. Verify in bounded passes, not a loop
+
+(From impeccable's QA discipline, Apache-2.0.) Build fully → inspect **once** with a batched round (desktop + mobile together: screenshot, `detect.mjs`, by-eye) → fix everything it shows in **one batch** → confirm with **at most one more round** → stop. Open-ended self-QA burns budget re-checking what the finish handoffs already covered; the gates A–L above run inside that bounded loop, not instead of it.
+
 ## J. Self-Grading Loop (run last, before saying "done")
 
 Generate 5 sharp questions about your specific output, then answer each with concrete evidence from the code/copy you wrote — not a generic "yes." If any answer reveals a failure, fix it before shipping.
