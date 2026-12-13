@@ -44,3 +44,18 @@
 - **动机**：`doc-scaffold` 的「调用方与交接」一直声明 project-kickoff 步骤 0 是它的编排方，但 kickoff 全文（`doc-scaffold|DOCUMENTATION_STANDARDS|doc_sync|doc_standards|pool_cleanup` 五词）**零命中**——交接契约单向声明、从未接线，是真实的断链。断链后果在 ctrl 项目实证：项目升完整档 10 天后仍无规范总表、第三道门禁缺失。同时把「falsify 才证明门禁有效」写进完成判据——ctrl 批次实测到 `doc_standards_check.py` 的挂载检查是全文子串匹配，删掉调用语句仍绿（绿而漏），只凭「全绿」验收无法发现这类缺陷。
 - **治理**：`validate_skills.py` 通过；本改动只增判据与调用点，不改 kickoff 阶段结构、不新增确认门禁（轻量模式与确认档豁免规则照旧）。
 - **来源**：ZCode 会话（用户提出「把文档健康审查嵌入 kickoff 某一流程」+ ctrl doc-standards 批次失败记录）
+
+## 2026-12-06 · 质量判据对标（门禁外化 / 断言有效性 / 评审可行性 / 文档膨胀）
+
+- **来源**：代码项目质量调研（`D:\Desktop\Craft\research\healthy-project-2026\`，71 个一手来源）；用户拍板「全部按推荐优化」。
+- **改动（7 处，均为节点细则增强，未改流程骨架、未改任何既有数值）**：
+  1. `references/preflight.md` §工程 preflight：新增「门禁守卫位置」与「依赖健康」两项——仅本地 hook 记为**软门禁**（可 `--no-verify` 绕过、换机失效），须记降级项并在完成段汇报，不得宣称「已有持续门禁」。
+  2. `references/plan-tickets.md` §2.3：出口预检 **四检 → 五检**，新增第 5 项「评审可行性预检」——预估变更量超默认目标的票须附一句「为何无法再拆」。不改切票粒度数值（Google 百行级是 CL 粒度，本 skill 是**票**粒度，不可换算）。
+  3. `references/wave-execution.md` §过程遥测：超硬上限未拆票从「必录」升为「必录 + 必解释」，缺理由由波间汇报提示（不阻断）。
+  4. `references/review-and-build.md` §5：新增「轻量模式最小突变抽查」（抽 10 个测试改错关键返回值，≥8 必变红）——轻量模式无四轴无波末审核，这是该档唯一断言有效性判据。
+  5. `references/review-and-build.md` §5「审计员姿态」补边界：禁**代改**不禁**解释**，审计员可陈述影响与失效场景。
+  6. `references/closeout.md` §收尾清单：交付后复核由「可选」升为**默认**（METR 自评与实测符号相反）；第 5 项汇报新增「承重改动一句话解释」；新增第 6 项「文档单体膨胀自查」。
+  7. 新常数 **文档单体膨胀阈值 = 2000 行 或 100 KB**（定义处 `references/closeout.md` §收尾清单），已同步 SKILL.md 内常数列表 / QUICKREF §7 / maintainer.md 常数定位表。
+- **动机**：三项外部证据直接冲击既有判据——①覆盖率与缺陷检出仅弱相关（ICSE 2014），轻量模式仅凭覆盖率交付缺对抗验证；②评审主要产出含知识传递（Bacchelli & Bird ICSE 2013），原「禁一切建议」把解释也一并禁掉；③门禁可被 `--no-verify` 绕过时，「有门禁」与「门禁生效」是两件事，而 skill 原预检只验「三道门禁做过 falsify」不验「守卫在哪」。
+- **治理**：改后跑 `validate_skills.py`（9 文件 / 1154 行，✅ 通过）+ `falsify_validator.py`（5 类违约全部变红，✅）。falsify 的「新常数未登记」用例锚点从相邻两项改为列表尾部结构（`零命中复核阈值）`），否则每次扩充内常数列表都会假红——本次即由新增常数暴露。
+- **回滚**：`git revert` 本提交即恢复；新常数回滚需同时删 SKILL.md 列表项与 maintainer 定位行（否则校验红）。

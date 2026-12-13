@@ -73,6 +73,7 @@ Speculative Generality 本已存在）；再过**契约反查清单**——①�
 | spike 空返回上限 | references/plan-tickets.md §2.1 技术风险分流（spike + research） |
 | research 预算上限 | references/plan-tickets.md §2.1 技术风险分流（spike + research） |
 | 切票粒度上限 | references/plan-tickets.md §2. plan-tickets 子智能体 |
+| 文档单体膨胀阈值 | references/closeout.md §收尾清单 |
 | 零命中复核阈值 | references/closeout.md §阈值标定复盘（轻量，批次后置） |
 
 ## 校验闸门行为（validate_skills.py）
