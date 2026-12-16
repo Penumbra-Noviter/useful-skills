@@ -9,7 +9,8 @@ __pycache__/
 
 # Playwright MCP 运行时产物
 .playwright-mcp/
-# 机器特定符号链接（指向 .cc-switch 实时目录）
+# 外部实装 skill（自带 .git，origin = ZeKaiNie/universal-examprep-skill，独立 pull 更新，不入库）
+# 注：2026-12-16 前此处是指向 .cc-switch 实时目录的符号链接，该工具已卸载，现为真实目录
 universal-exam-cram-coach
 # 注：project-kickoff 已于 2026-12-09 纳入版本治理（规则正文需可 diff / 可回滚），不再忽略
 # 外部实装 skill（自带 .git，可独立 pull 更新，不入库）
