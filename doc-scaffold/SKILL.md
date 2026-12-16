@@ -7,7 +7,7 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 
 ## Overview
 
-把本次 Model Fingerprint 文档体系审计沉淀为可复用流程：给定**目标项目目录**，参考**范式目录**（或 skill 内置模板），判定档位（标准档/完整档），补建核心文档（含 `DOCUMENTATION_STANDARDS.md` 文档规范总表），分发三道 pre-commit 机械检查脚本并挂载安装，最终全部检查跑绿。只建文档与机制，不碰业务代码。
+给定**目标项目目录**，参考**范式目录**（或 skill 内置模板），判定档位（标准档/完整档），补建核心文档（含 `DOCUMENTATION_STANDARDS.md` 文档规范总表），分发三道 pre-commit 机械检查脚本并挂载安装，最终全部检查跑绿。只建文档与机制，不碰业务代码。
 
 ## Resource Guide
 
@@ -18,6 +18,8 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - `scripts/doc_standards_check.py` — 文档规范总表检查（总表一经建立就必须分发，总表与检查成对存在）。
 - `scripts/pre-commit.sh.template` / `scripts/install-hooks.bat.template` — 钩子源与安装器，复制到目标项目 `scripts/` 并改名去掉 `.template`。
 - `examples/` — 实例 prompt 与预期行为。
+- `references/long-doc-rolling.md` — 超长文档索引化/分卷流程与阈值（日志 500 行/60 KB；参考 2000 行/100 KB）。
+- `scripts/long_doc_check.py` — 阈值诊断脚本（**内置，不随项目分发**）；`--root <target>` 检查核心文档，超阈值 exit 1。
 
 ## Workflow
 
@@ -37,6 +39,14 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - **完整档追加**：`CODE_WIKI.md`（技术细节单一权威源，含四类机械标记占位）+ 在 `AGENTS.md` 分工表登记 CODE_WIKI 行。**§3 文件树必须引用全部分发的 `scripts/*.py`**——doc_sync 的 files 双向覆盖要求「仓库全部 .py 必须被文档引用」，漏引分发的检查脚本会导致刚建好的完整档 `doc_sync --check` 立即报漂移；生成 CODE_WIKI 时把三道脚本的引用一并写入。
 - **文档规范总表必建**：`DOCUMENTATION_STANDARDS.md`——复制 `references/standards-template.md`，按目标项目实际文档改写①登记表（每行一个核心文档 + 角色 + 单一事实来源）、②格式约定、④门禁表（引用实际分发的脚本）。**总表建立后，doc_standards_check 检查立即生效：登记表必须覆盖仓库根目录全部 `.md`，门禁表引用的脚本必须存在，pre-commit.sh 必须调用三脚本。**
 - 其他按实际需要：`TECH_DEBT.md`（技术债候选池）、`CONTEXT.md`（领域词汇）、`KNOWLEDGE_BASE.md`（知识库登记点）、`README.md`/`MANUAL.md`（用户视角）——目标项目存在对应需求才建，不强求。
+
+### 3.5 超长文档索引化（阈值触发）
+
+- 每次 scaffold 跑 `python <skill>/scripts/long_doc_check.py --root <target>`（脚本在本 skill 目录，不复制到目标项目）：
+  - **日志型**（`DEV_LOG.md` / `CHANGELOG.md`）**> 500 行或 > 60 KB**（任一）→ 触发索引化：保留索引表 + 维护节 + 最新一节，其余历史节整段搬到 `devlog/YYYY-MM-batches<新>-<旧>.md`，索引行改为纯文本 + 归档指针。细则见 `references/long-doc-rolling.md`。
+  - **参考型**（`PROJECT_REFERENCE.md` / `CODE_WIKI.md` / `DOCUMENTATION_STANDARDS.md`）**> 2000 行或 > 100 KB**（任一）→ 按目标项目 `DOCUMENTATION_STANDARDS.md` §2.1 分卷候选处理（搬 `reference/` / `wiki/`，**不套日志索引化**）。
+  - 未超阈值 → 不动作，报告记「未触发」。
+- 索引化后：新归档文件加入项目的 `doc_sync.DOCS`（若存在）、更新 `devlog/INDEX.md`、逐字验证搬移段落、重跑 `doc_sync --check` / `doc_standards_check --check`。
 
 ### 4. 分发机制脚本 + 挂载
 
@@ -106,6 +116,7 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - **不伪造事实**：文档中的测试数/覆盖率/模块行数由 doc_sync 机械标记生成或如实核验，不手写编造。
 - **不越权 git**：不 init/commit/push/改历史，除非用户明确要求。
 - **不复制叙述**：从范式目录只提取结构与约定，不照搬其业务描述/历史/遥测。
+- **索引化只搬不改**：超阈值时只做结构搬移（逐字搬入归档 + 原文件留索引/指针），不改写、不摘要、不重排正文；未超阈值不提前拆分。
 
 ## Quality Standard
 
@@ -113,6 +124,7 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - 登记表与仓库根 `.md` 双向覆盖通过（doc_standards_check 反向覆盖：新增根级 `.md` 必须登记，防漏）。
 - 门禁表引用的脚本全部真实存在（标准档引用 `doc_sync.py` 时豁免其存在性）；pre-commit.sh 调用全部已分发脚本。
 - 有 pytest 的项目全量测试通过且覆盖率达标（≥90%）。
+- 超过索引化阈值的日志型文档已索引化（`python <skill>/scripts/long_doc_check.py --root <target>` 无 OVER）；参考型超硬上限已列为分卷候选；未超阈值的不动作。
 - 报告如实列出差距、改动、验证与未做动作，不夸大完成度。
 
 ## 自身回归

@@ -48,11 +48,23 @@
 | `pool_cleanup_check.py` | TO-TICKETS/TECH_DEBT 清出机制（候选区状态/复核关闭/活跃表无 ✅❌/归档索引 ≤60/脚注编号一致/必要节/表格列数异常） | 纯标准库 | 任何档位 |
 | `doc_sync.py` | CODE_WIKI 机械标记（tests_total/模块行数/方法签名/文件引用双向覆盖） | pytest（收集测试数） | 仅完整档 |
 | `doc_standards_check.py` | 文档规范总表（清单表格式/登记双向覆盖/门禁脚本存在/pre-commit 挂载） | 纯标准库 | 总表一经建立即装 |
+| `long_doc_check.py` | 阈值诊断（日志 >500 行/60 KB；参考 >2000 行/100 KB） | 纯标准库 | **内置，不随项目分发**（步骤 3.5 调用） |
 
 pre-commit.sh 档位自适应：`[ -f CODE_WIKI.md ] && python -c "import pytest"` 才跑 doc_sync——标准档项目无 CODE_WIKI.md 自动跳过，模板无需运行时修改。
 doc_standards_check 门禁脚本存在性同样档位自适应：标准档项目（无 CODE_WIKI.md）门禁表引用 `doc_sync.py` 时豁免其存在性——模板门禁表可原样复制，无需按档位删行。
 
-## 五、常见偏差与处置
+## 五、超长文档索引化阈值（步骤 3.5）
+
+| 文档类型 | 判定集合 | 阈值（任一命中） | 动作 |
+|---|---|---|---|
+| 日志型 | `DEV_LOG.md` / `CHANGELOG.md` | **> 500 行** 或 **> 60 KB** | 索引化：历史节搬 `devlog/`，原文件只留索引 + 维护节 + 最新一节 |
+| 参考型 | `PROJECT_REFERENCE.md` / `CODE_WIKI.md` / `DOCUMENTATION_STANDARDS.md` | **> 2000 行** 或 **> 100 KB** | 分卷候选（搬 `reference/` / `wiki/`，不套日志索引化） |
+
+- 诊断命令：`python <skill>/scripts/long_doc_check.py --root <target>`（脚本在 skill 目录，不复制到目标项目）；exit 1 = 有文档超阈值。
+- 未超阈值不动作；不要提前拆碎正常长度的日志。
+- 操作细则（保留区/归档命名/索引行改法/`doc_sync.DOCS`/逐字验证）：见 `references/long-doc-rolling.md`。
+
+## 六、常见偏差与处置
 
 | 现象 | 处置 |
 |------|------|
