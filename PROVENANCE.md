@@ -97,6 +97,8 @@
   - **未引入**：`retro` 的 `writing-for-agents` 依赖句（本地已去依赖改写）；上游 `handoff` 改存临时目录（本地固定 `D:\Desktop\Craft\handoff` 为刻意设计）；上游新 in-progress `perfect-docs`（按 in-progress 不引入惯例，与 chief-of-staff/software-factory 同处置）
   - **挂起待决**：上游 `teach` 删除了 `GLOSSARY-FORMAT.md`（判为 orphaned）并从 `LEARNING-RECORD-FORMAT.md` 去掉其交叉引用——本地保留该文件（正文无引用，删除属破坏性动作，待用户确认）
 
+**移除（2026-12-16）**：`improve-python-architecture` 从库中删除（上游 2026-08-29 起已无此目录，本地此前按「保留」处理，现收敛为单一入口）。其职能由 `improve-codebase-architecture` 覆盖——该 skill 本无语言绑定，Python 代码库同样适用。同步改动：`ask-matt`（`/improve-python-architecture` 路由行并入 `/improve-codebase-architecture` 句并注明语言无关）、`README`/`SKILL_MAP`（删登记行，codebase 版描述补「语言无关」）、`improve-codebase-architecture/references/candidate-persistence.md`（共享契约收敛为单源）、`project-kickoff/references/closeout.md`（去掉「Python 项目换」句）。§1 第 76 行「2026-08-29 保留 improve-python-architecture」是当日决策的历史记录，按原样保留。
+
 ### 2. skill-creator — vendored · 已移除（2026-08-29）
 
 - **已移除**：91fb1a6（2026-08-29）删除目录；其结构/工作流/脚本由 **§23 skill-authoring** 三合一整合继承（Apache 2.0 LICENSE.txt 随 skill-authoring 延续）。本节保留作 license 溯源

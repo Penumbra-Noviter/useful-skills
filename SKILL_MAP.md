@@ -70,8 +70,7 @@
 |---|---|
 | **codebase-design** | **深模块设计**：模块接口怎么切、seam 放哪、怎么让代码可测试可导航（`tdd` 与 `improve-codebase-architecture` 共用这套词汇） |
 | **domain-modeling** | **构建/打磨领域模型**：挑战模糊术语、消解一词多义、写 CONTEXT.md 或 ADR |
-| **improve-codebase-architecture** | **扫描代码库找深化机会** → 视觉 HTML 报告 → 选一个 grill 下去 |
-| **improve-python-architecture** | 同上，但**针对 Python 代码库**（结构报告 → 选中的候选 grill） |
+| **improve-codebase-architecture** | **扫描代码库找深化机会** → 视觉 HTML 报告 → 选一个 grill 下去（语言无关，Python 亦适用） |
 | **simplify-codebase** | **简化审计**：基于证据删死代码、去重、拆冗余抽象、回收熵（不做通用评审与性能调优） |
 | **code-review** | **评审定点以来的改动**：Standards + Spec 并行两轴，Falsify（构造崩溃输入）按编排方请求作第三轴，Architecture（模块结构）在 kickoff 期末审核语境加入；支持单轴增量 |
 | **diagnosing-bugs** | **疑难 bug / 性能回归**诊断闭环：必须先建「已对这条 bug 变红的反馈环」，再根因、修、加回归测试 |

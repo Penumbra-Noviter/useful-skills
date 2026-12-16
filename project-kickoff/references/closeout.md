@@ -70,7 +70,7 @@ plan-tickets 校准标注口径——T-02（TO-TICKETS.md 已归档条目）落�
 
 ### 架构健康检查（可选，批次后置）
 
-交付后用户可发起 `/improve-codebase-architecture`（Python 项目换 `/improve-python-architecture`）
+交付后用户可发起 `/improve-codebase-architecture`（语言无关，Python 项目同样适用）
 全库扫一次深化机会，产出候选清单（HTML 报告，含推荐强度）。**选择依据 = 报告自带的推荐强度
 （Strong / Worth exploring / Speculative）+ Top recommendation**；**未选中的候选落盘 TECH_DEBT.md
 候选区**（同步骤 5 技术债模板与去重条款，来源 = 架构报告，作为未来再启用依据，与既有技术债条目

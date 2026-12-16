@@ -66,8 +66,7 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 |---|---|
 | `codebase-design` | 深模块设计：接口切分、seam 位置、可测试可导航 |
 | `domain-modeling` | 构建/打磨领域模型（CONTEXT.md / ADR） |
-| `improve-codebase-architecture` | 扫描代码库找深化机会 → HTML 报告 → grill |
-| `improve-python-architecture` | 同上，针对 Python |
+| `improve-codebase-architecture` | 扫描代码库找深化机会 → HTML 报告 → grill（语言无关，Python 亦适用） |
 | `simplify-codebase` | 基于证据的简化审计：删死代码、去重、拆冗余抽象 |
 | `code-review` | 定点 diff 多轴评审（Standards + Spec 并行，Falsify 按需第三轴；kickoff 期末审核语境为四轴，含 Architecture 模块结构评估） |
 | `diagnosing-bugs` | 疑难 bug / 性能回归诊断闭环 |

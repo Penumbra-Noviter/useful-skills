@@ -1,6 +1,6 @@
 # Candidate-Persistence Contract（architecture-report → TECH_DEBT.md）
 
-本文件是 `improve-codebase-architecture` 与 `improve-python-architecture` **共享**的候选持久化契约的唯一权威源。两篇 SKILL.md 不内联本契约，只在此引用（codebase 版直接用本文件；python 版经 `../improve-codebase-architecture/references/candidate-persistence.md` 指向同一份）。
+本文件是 `improve-codebase-architecture` 的候选持久化契约的唯一权威源。SKILL.md 不内联本契约，只在此引用。
 
 ## Candidates must not leak
 
@@ -12,4 +12,4 @@ Read the `TECH_DEBT.md` entries whose source is the architecture report. A candi
 
 ---
 
-*Vendored mattpocock 技能共享契约（2026-09-22 抽离，原双源逐字重复于两篇 SKILL.md）。改契约只改本文件，两篇 SKILL.md 保持指针不变。*
+*Vendored mattpocock 技能共享契约（2026-09-22 抽离；2026-12-16 随 `improve-python-architecture` 移除改为单源）。改契约只改本文件，SKILL.md 保持指针不变。*
