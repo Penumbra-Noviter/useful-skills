@@ -82,7 +82,7 @@ dao-skill（元设计器/生命周期管理层）
 - 定位：高端 Web 界面 skill 入口，按 register 路由
 - 路由契约（§0.A）：brand（设计即产品）/ product（产品 UI，再分 dashboard/analytics、workflow、AI assistant 三 sub-register）/ zine / diagram 四 register；
   - 纸刊/拼贴/照片类 brief → 路由到独立 **`zine-ui`** skill（实景拼贴/影像蒸馏/抽象记忆面板三路径）
-  - 架构图/流程图/时序图/ER 图等 → 路由到独立 **`diagram-design`** skill（**45 图型**，含架构增量/轴测/桑基/鱼骨/Wardley/服务蓝图/故事地图；draw.io/Mermaid/Excalidraw 导入；HTML/SVG/PNG 导出）
+  - 架构图/流程图/时序图/ER 图等 → 路由到独立 **`diagram-design`** skill（**54 图型**，含架构增量/轴测/桑基/鱼骨/Wardley/服务蓝图/故事地图/包结构/程序图；draw.io/Mermaid/Excalidraw 导入；HTML/SVG/PNG 导出）
 - 继承契约：zine-ui 与 diagram-design 继承 finesse 的 craft floor + cheapness blacklist + a11y 门（全表在 finesse `references/design-dna.md` §1 与 `references/anti-cheap.md`）；无跨 register 继承（dashboard 不是品牌页加图表）
 
 ### 第二层 · skill 内子智能体分派（编排但不跨命名 skill）
@@ -142,7 +142,7 @@ dao-skill（元设计器/生命周期管理层）
 | 库路径表述 | `~/.zcode/skills` → 符号链接 | Junction（目录联接）→ `D:\Deepseek harness\.dsh\skills`，同一份文件 |
 | dao 三件套安装位置 | 写作 `C:\...\.zcode\skills\<name>` | 写作真实路径 `D:\Deepseek harness\.dsh\skills\<name>`（Junction 侧等价但易误判为独立副本） |
 | 库规模 | 70 个 skill（含 4 条已失效条目） | 68 个仓库内 skill（含 4 个 gitignore 不入库）+ 9 个插件族条目 |
-| diagram-design | 27 图型 | 45 图型 |
+| diagram-design | 27 图型 | 54 图型 |
 | code-review 轴 | Standards / Spec / Falsify 三子智能体并行 | Standards+Spec 并行、Falsify 按需第三轴、Architecture 入 kickoff 期末；支持单轴增量 |
 | 实现侧 | 只有 implement | 增 implement-spec（任务图 + frontier 并行 + 单集成分支）、pr（PR 正文） |
 | 复盘 | 未记录 | retro（复盘改环境不改代码），diagnosing-bugs 修完也跑它 |

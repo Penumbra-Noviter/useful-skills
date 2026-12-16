@@ -102,7 +102,7 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 | `writing-shape` | 写作收束：素材线性排成文章 |
 | `writing-beats` | 写作叙事：素材排成节拍旅程 |
 | `writing-humanizer` | 去 AI 味润色：默认一次改稿，按需走检测报告闸门（脚本指标 + 语义判读 + 前后复测） |
-| `diagram-design` | 52 种示意图 → 内联 SVG HTML，可导入 draw.io/Mermaid/Excalidraw/PlantUML |
+| `diagram-design` | 54 种示意图 → 内联 SVG HTML，可导入 draw.io/Mermaid/Excalidraw/PlantUML |
 | `obsidian-vault` | Obsidian 笔记搜索/创建/整理（wikilink + 索引） |
 
 ### 域 6 · UI 设计

@@ -116,7 +116,7 @@
 | **writing-shape** | 写作·**收束**：把素材线性排成文章，逐段成文 |
 | **writing-beats** | 写作·**叙事**：把素材排成"节拍"旅程，叙事成文（与 shape 二选一，不接力） |
 | **writing-humanizer** | **去掉文本里的 AI 味**（中文 AI 味），成文后润色；默认一次改稿，要检测/指标/报告时走脚本检测 + 语义判读 + 前后复测闸门；不接管 explore/exploit |
-| **diagram-design** | **52 种示意图**（架构/架构增量/流程/时序/状态机/ER/步骤/泳道/甘特/象限/雷达/桑基/鱼骨/Wardley/服务蓝图/故事地图/事件建模/需求追溯/进度网络…）→ 内联 SVG 的独立 HTML；可导入并重绘 draw.io / Mermaid / Excalidraw / PlantUML |
+| **diagram-design** | **54 种示意图**（架构/架构增量/流程/时序/状态机/ER/步骤/泳道/甘特/象限/雷达/桑基/鱼骨/Wardley/服务蓝图/故事地图/事件建模/需求追溯/进度网络/包结构/程序图…）→ 内联 SVG 的独立 HTML；可导入并重绘 draw.io / Mermaid / Excalidraw / PlantUML；含 blueprint/graphite/mono-print 预设皮肤与交互探索文档模板 |
 | **obsidian-vault** | **Obsidian 笔记**：搜索/创建/整理，带 wikilink 和索引笔记 |
 
 ---
@@ -187,7 +187,7 @@
 事后 retro 复盘环境，收尾 neat-freak，沉淀 distill-lesson，写码前查经验 kb-search，issue 走 triage；
 查资料 agent-reach / research，爬+逆 fetchflow（crawl / reverse 子模块），纯逆向 reverse-flow，社媒 museon-cli；
 文档 to-ppt + officecli（插件族 docx / pdf / pptx / xlsx），长文 writing（fragments→shape/beats，完稿 humanizer 去 AI 味），
-图示 diagram-design（52 型），笔记 obsidian-vault；
+图示 diagram-design（54 型），笔记 obsidian-vault；
 界面 finesse-ui / zine-ui；
 手机 android-dev，浏览器 control-browser / web-gui-tester，桌面 computer-use，向导 wizard，看图 vision，网盘 quarkclouddrive；
 交接 handoff / claude-handoff，没说清 wait-what，教学 teach，考前 cram-coach，人生决策 life-decision-guide。
@@ -211,5 +211,6 @@
 | 新增 **fetchflow-crawl / fetchflow-reverse** | 原只列 fetchflow 一个名字，其子模块也是可调用 skill |
 | 补全 **universal-exam-cram-coach** 子 skill | 9 个子 skill 名列出 |
 | 图型 **27 → 52** | diagram-design 扩到 52 型（2026-11-24 同步 2.6.174），新增步骤/Git 分支图/单位格/箱线/SBGN/需求追溯/事件建模/进度网络/PlantUML 导入等 |
+| 图型 **52 → 54** | diagram-design 扩到 54 型（2026-12-14 同步 2.6.246），新增 packet structure / procedure chart + blueprint/graphite/mono-print 预设 + 交互探索模板 |
 | 评审轴表述更新 | code-review 现为 Standards + Spec 并行、Falsify 按编排方请求、Architecture 入 kickoff 期末审核 |
 | 新增 **域 9 插件族表** | computer-use / plugin-creator 等 9 条目单列，不混进仓库内统计 |

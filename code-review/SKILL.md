@@ -3,7 +3,7 @@ name: code-review
 description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along multiple axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?) run as parallel sub-agents; Falsify (construct inputs/states designed to break the changes) runs as a third axis when the orchestrator requests it; Architecture (module-structure assessment) joins in kickoff final-audit contexts. Orchestrators may request a single axis (单轴) for incremental runs; this file is the single source for agents/code-review.md. Reports the axes side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Multi-axis review of the diff between `HEAD` and a fixed point the user supplies:
+Multi-axis review of the changes since a fixed point the user supplies (committed or still in the working tree):
 
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / spec?
@@ -99,11 +99,11 @@ Format every finding as `🔴 [Axis] file:line — what is wrong. Why: ...`. Sev
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+Capture both diff commands once, because they must be identical across every sub-agent: the tracked changes are `git diff --merge-base <fixed-point>` (compares against the merge-base, so an unmerged branch doesn't drag in unrelated history), and the untracked files are `git ls-files --others --exclude-standard` (they exist on disk but in no commit, so a work-in-progress review that skipped them would silently miss the newest work). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 
-Then build the **review-file manifest** every sub-agent must cover — `git diff <fixed-point>...HEAD --name-status`, plus `--numstat` where you need size or binary detection. Apply a deterministic filter before listing files. The filter is a hard constraint, not a suggestion; the manifest the sub-agents receive reflects only this filter, not the reviewer's judgement:
+Then build the **review-file manifest** every sub-agent must cover — `git diff --merge-base <fixed-point> --name-status` plus `git ls-files --others --exclude-standard` (untracked files enter the manifest as additions), plus `--numstat` where you need size or binary detection. Apply a deterministic filter before listing files. The filter is a hard constraint, not a suggestion; the manifest the sub-agents receive reflects only this filter, not the reviewer's judgement:
 
 1. **Binary files** — `git` reports `-`/`-` for their numstat; drop.
 2. **Test files** — `**/*_test.go`, `**/*.test.{js,jsx,ts,tsx}`, `**/*.spec.{js,jsx,ts,tsx}`, `**/__tests__/**`, `**/*_test.py`, `**/test_*.py`, `**/*_spec.rb`, `**/*Test.java`, `**/*Tests.java`, `**/src/test/**`, `**/spec/**`. These stay readable as *context* by sub-agents (a test can prove a contract), but they are not comment targets.
@@ -154,14 +154,14 @@ Every brief below must carry, verbatim: the **Report credibility gate** (includi
 
 **Standards sub-agent prompt** should include:
 
-- The full diff command and commit list.
+- Both diff commands and the commit list.
 - The review-file manifest.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it), plus the resolved language negative checklist.
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk; (c) safety red-lines — hard violations: secrets/tokens hardcoded in code (grep `sk-`, `api_key`, `password`, `token`; if hit, verify they go through config/env vars), `.gitignore` not covering secrets and caches, hardcoded external-service dependencies — breach = hard violation; (d) over-engineering: judge unannounced abstractions / redundant dependencies / needless hooks against the project's injected minimalism ladder (Ponytail — YAGNI → reuse in-repo → stdlib → platform-native → installed deps → one-liner → minimal working code), i.e. the explicit Speculative Generality hook in LLM contexts. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Cover every manifest entry; end with your coverage table. Findings under 400 words (coverage table separate)."
 
 **Spec sub-agent prompt** should include:
 
-- The diff command and commit list.
+- Both diff commands and the commit list.
 - The review-file manifest.
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Cover every manifest entry; end with your coverage table. Findings under 400 words (coverage table separate)."
@@ -170,7 +170,7 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 **Falsify sub-agent prompt** (when the axis is requested) should include:
 
-- The diff command and commit list.
+- Both diff commands and the commit list.
 - The review-file manifest.
 - The language negative checklist section (so its exclusions are honored while hunting failures).
 - The brief: "Construct inputs and states specifically designed to break these changes. Test failure paths before happy path; a test or code path that only proves the happy case is not evidence. Also hunt silent failures: empty `catch {}` blocks, errors folded into `null`/empty arrays with no context, dangerous fallbacks (`.catch(() => [])`, default values that hide the real failure), lost stack traces, generic rethrows, missing async handling, and missing timeout/rollback around network, file, and DB paths. For every finding cite the exact line, the input→state→outcome scenario, and why existing guards don't catch it. Cover every manifest entry; end with your coverage table. Findings under 400 words (coverage table separate)."
@@ -178,7 +178,7 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 **Architecture sub-agent prompt** (when the axis is requested) should include:
 
-- The diff command and commit list.
+- Both diff commands and the commit list.
 - The review-file manifest.
 - The spec (if any; otherwise say the review is diff-only).
 - The brief: "Assess module structure against the shared architecture vocabulary (deep vs shallow modules, interface, seam, adapter, leverage, locality — see the AGENTS.md appendix). Report per file/hunk: (a) deep vs shallow modules: protocol surface vs implementation depth, name pass-through shells; (b) locality: does one concept's change scatter across many places; (c) leverage: exported names with little behaviour (low-leverage surface); (d) seams: hard couplings that are hard to replace or test, missing swappable interface where something actually varies; (e) structural smells: Shotgun Surgery / Divergent Change / Feature Envy / Data Clumps / Repeated Switches. Cover every manifest entry; end with your coverage table. Findings under 400 words (coverage table separate)."

@@ -17,12 +17,12 @@
 | skill-creator | vendored · **已移除 2026-08-29（91fb1a6）**，内容由 §23 skill-authoring 整合继承 | mattpocock/skills（随批次导入；Apache 2.0 LICENSE.txt 系上游随附） | Apache 2.0 | — | 2026-08-06 | ✅（并入批次） |
 | vibehub | vendored | [oil-oil/vibe-hub-skill](https://github.com/oil-oil/vibe-hub-skill) | MIT | — | 2026-08-11 | ✅（config.json 已记） |
 | zine-ui | distilled | [Zeejay0/gathered-scenes-zine-skill](https://github.com/Zeejay0/gathered-scenes-zine-skill) + photo-abstract-editorial（Codex） | personal non-commercial | 1.0.0 | 2026-08-11 | ✅ |
-| diagram-design | vendored + 修复 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | 2.6.119 | 2026-08-13 · 2026-09-16 同步 · 2026-09-27 同步 · 2026-10-23 同步 | ✅ |
-| museon-cli | 封装 | [Museon-AI/museon-cli](https://github.com/Museon-AI/museon-cli) | — | wheel v0.14.0 | 2026-08-11 · 2026-09-27 更新 · 2026-10-23 更新 | ✅（wheel URL） |
+| diagram-design | vendored + 修复 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | 2.6.246 | 2026-08-13 · 2026-09-16 同步 · 2026-09-27 同步 · 2026-10-23 同步 · 2026-11-24 同步 · 2026-12-14 同步 | ✅ |
+| museon-cli | 封装 | [Museon-AI/museon-cli](https://github.com/Museon-AI/museon-cli) | — | wheel v3.13.0 | 2026-08-11 · 2026-09-27 更新 · 2026-10-23 更新 · 2026-11-24 更新 · 2026-12-14 更新 | ✅（wheel URL） |
 | vision | vendored + 改造 | [asuojun/claude-vision-skill](https://github.com/asuojun/claude-vision-skill) | — | — | 2026-08-06 | ✅（README 已记） |
 | finesse-ui | 自研 + 部分派生 | 派生自 taste-skill v2 / emilkowalski/skills / VoltAgent/awesome-design-md | MIT | 0.21.0 | 快照 2026-08-28 · v0.21.0，**非 mattpocock 内容** | 部分（仅派生源） |
 | to-ppt（原 open-kimi-ppt） | 自研（逆向）+ 机制吸收 | 无主上游（Moonshot PPTD 格式；规划/原生深度机制吸收自 [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master)，MIT） | MIT 机制部分（吸收来源） | — | 2026-08-08 · 2026-10-23 更名+吸收 | ❌（机制部分可追踪） |
-| neat-freak | vendored + 本地化 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills)（neat-freak/，用户 2026-08-13 确认） | — | 3.0.0（上游同版） | 2026-08-11 | ✅ |
+| neat-freak | vendored + 本地化 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills)（neat-freak/，用户 2026-08-13 确认） | — | 4.0.0-zh（上游 4.0.0 + 本地保留 v3 结构） | 2026-08-11 · 2026-11-24 同步 · 2026-12-14 核对（上游仅删 evals/，本地未引入） | ✅ |
 | context-monitor | 自研（推断）／已移除 2026-09-20 | 无 | 无 | — | 2026-08-06 | — |
 | project-kickoff | 自研 | 无（符号链接 → `.cc-switch/skills/project-kickoff/`） | 无 | 有 REVISIONS.md | 独立维护 | ❌ |
 | simplify-codebase | vendored + 适配 | [tt-a1i/simplify-codebase](https://github.com/tt-a1i/simplify-codebase) | MIT | — | 2026-08-29 | ✅ |
@@ -91,6 +91,12 @@
   - code-review：本地深度定制版（credibility gate / manifest / 单轴 / 四轴 / negative checklists / falsify-pitfalls）为上游 #1208 的超集，**零改动**
   - 毕业三件评估见 §21。
 
+**最近同步（2026-12-14 全量核对）**：上游 head `dc4eb4d`（2026-12-13），自 11-24 同步点 `d653911` 后 **43 提交 / 33 文件**。逐文件对账（本地 vs `d653911` 快照判定「无本地改动」＝整取上游 HEAD，「有本地改动」＝定点合入）后：
+  - **整取（本地与上轮同步点逐字一致）**：`domain-modeling/ADR-FORMAT.md`、`implement-spec/SKILL.md`、`prototype/SKILL.md`、`setup-matt-pocock-skills/issue-tracker-{github,gitlab,local}.md`、`wayfinder/SKILL.md`、`wizard/template.sh`、`teach/LEARNING-RECORD-FORMAT.md`/`teach/GLOSSARY-FORMAT.md`
+  - **定点合入（保留本地定制）**：`ask-matt`（three on-ramps / 每票只需 ticket+spec / implement 先提交再评审——9 域路由保留）；`code-review`（`git diff --merge-base` + untracked 纳入 manifest，可评审未提交改动——四轴/credibility gate/manifest/单轴全部保留）；`domain-modeling`（bounded context 链接，CONTEXT 命名保留）；`implement`（ticket+spec 取文、提交→code-review→修复提交）；`improve-codebase-architecture`（grilling + domain-modeling 双调用）；`tdd`（Mock drift 反模式）；`to-tickets`（Parent (optional)）；`grilling`（不再边探索边提问；done = every fact looked up）；`setup-matt-pocock-skills`（bounded context 取代 monorepo 信号、symlink 编辑目标、GitLab MR 句、Done 段瘦身——AGENTS.md 唯一/CONTEXT.md 保留）；`handoff`（文档头写时间 + 声明可能过期——固定落盘路径保留）；`setup-ts-deep-modules`（0 modules cruised 提示 + type-only 深导入/circular 配置）
+  - **未引入**：`retro` 的 `writing-for-agents` 依赖句（本地已去依赖改写）；上游 `handoff` 改存临时目录（本地固定 `D:\Desktop\Craft\handoff` 为刻意设计）；上游新 in-progress `perfect-docs`（按 in-progress 不引入惯例，与 chief-of-staff/software-factory 同处置）
+  - **挂起待决**：上游 `teach` 删除了 `GLOSSARY-FORMAT.md`（判为 orphaned）并从 `LEARNING-RECORD-FORMAT.md` 去掉其交叉引用——本地保留该文件（正文无引用，删除属破坏性动作，待用户确认）
+
 ### 2. skill-creator — vendored · 已移除（2026-08-29）
 
 - **已移除**：91fb1a6（2026-08-29）删除目录；其结构/工作流/脚本由 **§23 skill-authoring** 三合一整合继承（Apache 2.0 LICENSE.txt 随 skill-authoring 延续）。本节保留作 license 溯源
@@ -105,6 +111,7 @@
 - **记录**：`vibehub/LICENSE` 末尾 + `vibehub/vibehub.config.json`（schemaVersion 1，siteUrl/repositoryUrl/skillPath 齐全）
 - **导入**：`fdc181e`（2026-08-11）
 - **2026-09-16 核对**：上游 head `8d77154`（2026-09-10，「明确 Skill 功能、首次使用与执行边界」）。逐文件 diff 后确认**本地版 = 上游当前内容 + 本地「## 边界」小节（finesse 分工）+ 本地 LICENSE**，本地已是超集，无需合入。
+- **2026-12-14 核对**：上游 head `260e745`（2026-12-03，「honor HTTP(S)_PROXY for term lookups behind a system proxy」）。`skills/vibehub/SKILL.md` 与本地逐字 diff 后，**差异只有本地多出的两段**（「## 边界」小节 + skill-root 路径解析纪律），上游正文零新增内容，**无需合入**；代理修复在本地 `scripts/vibehub.mjs` 侧是否已覆盖未评估（本地脚本为自维护副本，非本次范围）。
 
 ### 4. zine-ui — distilled
 
@@ -150,6 +157,15 @@
   - 本地定制层保留：frontmatter 双语 45 型触发词（description/when_to_use/argument-hint 补 4 新型）、version 2.6.119、Inherited constraints、Origin & license、Loading guide（45 型）；assets 全域整取上游（无本地定制痕迹，与上轮判定一致）
   - 验证：5 个 example（service-blueprint/exploded/architecture-delta/axonometric-plan/heatmap）`self_check.py` 全过；SKILL.md 引用 refs 全存在（finesse-ui 的 design-dna/anti-cheap 为跨 skill 声明引用，非本目录缺失）
 - **保护点现状（2026-10-23 复核）**：style-guide Inversion 修复已再次重放（上游 2.6.119 仍未修）；gate 段随上游新皮肤值更新；assets 全域整取后无独立保护点；下次同步只需重放 Inversion + 跟随 SKILL 基底重放本地定制层
+- **2026-12-14 同步**（2.6.174 → **2.6.246**，上游 main @`d6783b4`，2026-12-13；自 `0eeda75`（2.6.174）后 30 提交 / 43 文件 / +8551 行）：
+  - **图型 52 → 54**：新增 **packet structure**（定宽数据包字段按位偏移/长度定位，`references/type-packet-structure.md` + 3 example）与 **procedure chart**（人员与表单流经行政程序：交接/等待/检查/归档，AFMAN 38-102 符号，`references/type-procedure-chart.md` + 3 example）
+  - **新增 shipped presets**：`references/presets/blueprint.md` / `graphite.md` / `mono-print.md`（各 240 行，按命名 profile 方式加载，与 (f) 分支打通）
+  - **新增交互文档形态**：`assets/template-explore.html`（Architecture / Data flow 的交互拓扑，theme switch + 键盘焦点 + 过滤器，SKILL.md §变体与 §新建流程同步接线）
+  - **新增脚本**：`scripts/mcp_server.py`（MCP 服务面）、`export_pdf.py`（PDF 导出）、`report_issue.py`、`verify_problem_investigation.py`（805 行）；`mermaid_extract.py` 大幅重写（+3311 行）、`excalidraw_extract.py` / `plantuml_extract.py` / `drawio_extract.py` 跟进、`self_check.py`（+216）与 `verify_geometry.py`（+493，含重叠检测与「move X right 36px」式可执行修复指引）
+  - **SKILL.md 变更**：unattended runs 分支（无人值守时取 (e) 默认皮肤并在交付物旁声明，不静默）、§新建流程由 6 步变 7 步（先 self_check + verify_geometry 出可执行修复，再 render-and-look）、隐藏式披露列入 anti-pattern、§2/§3/§9 表述随 54 型更新
+  - **本地定制层保留**：frontmatter 中文描述 + 双语触发词（补 包结构图/程序图，argument-hint 补 `packet-structure|procedure-chart`）、version 2.6.246、Inherited constraints、Origin & license、Loading guide（54 型）；assets / references / scripts **全域整取上游**（仅本地 `LICENSE` 保留，上游无 skill 目录内 LICENSE）
+  - 验证：12 个脚本 `py_compile` 全过；`self_check.py` 对 packet-structure / procedure-chart / heatmap 三个 example 全 OK；`verify_geometry.py` 对 procedure-chart 0 findings；SKILL.md 74 处引用仅 3 个「缺失」均为跨 skill 声明引用（finesse-ui 的 design-dna/anti-cheap）与 `type-*.md` 通配
+- **保护点现状（2026-12-14 复核）**：**style-guide Inversion 修复保护点退役**——上游 2.6.246 已自行修为 `rgba(45,49,66)→rgba(245,245,245)`，本次直接取上游版；assets 全域整取后无独立保护点；下次同步只需跟随 SKILL 基底重放本地定制层（Inherited constraints / Origin & license / Loading guide / 中文 frontmatter）
 
 ### 6. museon-cli — 封装
 
@@ -160,6 +176,7 @@
 - **2026-09-27 更新**：wheel pin v0.6.0 → **v0.7.2**（上游 09-21/09-22 releases：staff 运营读工具、Actor 批量复制/移动、campaign 周期快照；SKILL.md 仅改安装 URL，操作契约靠 `museoncli schema` 动态发现，无需改指南）
 - **2026-10-23 更新**：wheel pin v0.7.2 → **v0.14.0**（上游 10-10~10-17 五个 release：publish 域大扩展——排程发布已完成视频、TikTok 图集、复用帖内声音作 BGM，另有 schedule/账号批量操作等；SKILL.md 仍仅改安装 URL，操作契约靠 `museoncli schema` 动态发现）
 - **2026-11-24 更新**：wheel pin v0.14.0 → **v3.3.0**（上游版本号跳到 3.x；本次 release `8f34c2c`，wheel `museoncli-3.3.0-py3-none-any.whl` 已实测 HTTP 200 / 528992 字节）。期间 3.1.0~3.3.0 集中在 ugc sourcing（创作者检索）、campaign staff 权限模型（operator → PM）与 command contract revision；`operator-user-id`/`--no-operators` 已退役，但本地 references 未硬编码任何 CLI flag（`grep operator-user-id` 零命中），SKILL.md 一行 URL 改完即闭合
+- **2026-12-14 更新**：wheel pin v3.3.0 → **v3.13.0**（上游 release v3.13.0，`4dd883b` feat(hireaicreator) staff-only 声明；wheel `museoncli-3.13.0-py3-none-any.whl` 实测 HTTP 200 / 588577 字节）。SKILL.md 仍只改安装 URL，操作契约靠 `museoncli schema` 动态发现
 
 ### 7. vision — vendored + 改造
 
@@ -168,6 +185,7 @@
 - **导入**：`77430e9`（2026-08-06）
 - **2026-09-16 核对**：上游 head `fa5ca17`（2026-08-11，PR #9 剪贴板读取）——本地改造版无该能力，评估后**暂不合入**（本地已有截屏/文件路径通道，剪贴板路径收益低）
 - **2026-11-24 核对**：上游 head `1780387`（2026-10-22，PR #6 新增 `vision.py` Python 版 + portable 修复）——上游走 Python 单文件路线，本地是 node `vision.js` + 多模型回退链 + `DASHSCOPE_*` 配置面（本地能力是上游的超集），**不合入**；剪贴板通道维持 9-16 判定不合入
+- **2026-12-14 核对**：上游 head 仍为 `1780387`（自 2026-10-22 后零提交），维持 11-24 判定，**无动作**
 
 ### 8. finesse-ui — 自研 + 部分派生
 
@@ -212,6 +230,7 @@
   - `references/agent-paths.md` 跟随上游更新平台事实（Claude Code 2.1.277 读 AGENTS.md 的优先级、`@路径` 导入四层、Skills 插件命名、Codex `~/.agents/skills` 与 `$CODEX_HOME/plugins/cache`、旧 `$CODEX_HOME/skills` 按遗留副本处理、官方复核入口换域名）；**本地 references 保留**（v4 正文瘦身后的核心细节仍在 references，本地四篇只做了事实更新，未删本地独有表格）。
   - 版本号本地改为 **4.0.0-zh**（跟内容，不跟上游 SKILL.md 的删减）。
 - **更新提示**：正文为中文改写版，同步上游时人工合入；若上游更新 references，优先把缺失的 4 个 reference 文件补齐而非只更新 SKILL.md
+- **2026-12-14 核对**：上游 head `d7d6b2b`（2026-12-10）。自 `76fc0f8` 起唯一触及 `neat-freak/` 的提交是 `e9a59f4`「清理技能安装目录并统一测试与发版打包结构（1.4.3）」，**净变化只有删除 `evals/`**（本地从未引入 evals/）——SKILL.md 与 references 零改动，**无需合入**。
 
 ### 11. context-monitor — 自研（推断）· 2026-09-20 已移除
 
@@ -243,6 +262,7 @@
   - `README.md` / `README.en.md` / `docs/validation.md` 对齐上游：证明记录补「所有权边界/符号/文件/行号」项、Cleanup Map 内置说明（无需另装 Archify，Node.js ≥18、无 npm 依赖、不外链字体）、「生成可视化伴随报告」用例、可视化是 proof record 的视觉伴随物而非替代、仓库结构树补 PRODUCT.md / visual-reporting.md / visualization/ / visual-report-example.md、validation.md 补 renderer 的 15+30 测试与已知边界三条
   - **未引入**：`.github/workflows/cleanup-map.yml`（CI，本仓库不跑上游 CI）
 - **更新提示**：上游更新时逐文件对账；SKILL.md 需保留上述本地改动（现 3 项），其余文件可整体覆盖
+- **2026-12-14 核对**：上游 head `5da55ef`（2026-09-04）与 11-24 同步点相同，**零新提交，无动作**
 
 ### 14. reverse-skill（选择性吸收）— vendored + distilled
 
@@ -261,6 +281,7 @@
 - **验证**：全部 .py 语法 OK；`check_target.py` 冒烟通过（本地路径 → ALLOW）
 - **2026-09-16 核对**：上游 head `7e2097f`（2026-09-03，docs-only 安全集成记录），与吸收的 4 个文件无交集，无需更新
 - **更新提示**：上游更新时只对账上述 4 个吸收文件；SKILL.md 侧改动为本地接线，勿被上游覆盖
+- **2026-12-14 核对**：上游 head `b972ad0`（2026-11-14）。对账 3 个 vendored reference（`frida-cookbook.md` / `ollvm-deobfuscation.md` / `apk-security-checklist.md`）——**上游文件与本地版逐字一致，差异仅为本地文件头的来源标注三行**（`> 来源 / Source: …` / `> 吸收 / Vendored: …`），**无需合入**。`network-profile.md` 为 distilled，本不逐字跟随。
 
 ### 15. writing-humanizer — distilled（dao-skill 模式 F 自化吸收）
 
@@ -301,6 +322,7 @@
 - **2026-09-16 核对**：上游 head `a19a171`（2026-09-15）新增 **Boss直聘 channel（#627）**，平台数 15→16，career 分类需更新（`channels/boss.py` + `references/career.md` 增补 + SKILL 平台数/路由）。**用户 2026-09-16 未选、2026-09-27 复核仍稳定但继续挂起，待下轮执行**
 - **2026-10-23 核对**：上游 10-07 四个提交（SKILL.md conda env 泄漏修复 / 删仓库 CLAUDE.md / 停止推荐无关 PyPI 包）——本地 SKILL.md 系改写版、grep 无 conda/私有路径泄漏，均无交集；**Boss直聘 channel 用户于 2026-10-23 仍未选，继续挂起**（本次批次未执行）
 - **2026-11-24 核对**（上游 main @`8d9ecc1`，2026-11-24；已到 v3.x）：上游对 `agent_reach/skill/` 做了**结构性重写**——SKILL.md 换成 `agent-reach` CLI 单一入口（`agent-reach channels` / `<渠道> <动作>` / `read <链接>`，含 error.code 处置表、专用浏览器登录契约、并发额度）、references 由 7 个分类文档改为 capabilities/maintenance/sessions 三篇、frontmatter 去掉本地依赖的触发词块。本地版是 MCP 优先 + 已装 CLI（opencli/bili/yt-dlp/gh/mcporter）混合路由，**用户 2026-11-24 拍板维持本地版**：跟上游需先 pip 装 `agent-reach`、重配 15 平台登录态，且本地 7 篇 references 全废，收益不抵。**本地唯一吸收**：SKILL.md 补「选路（先用 MCP，再走本地 CLI）」小节（上游此机制本地此前只有零散约定）。Boss直聘 channel 随之继续挂起。
+- **2026-12-14 核对**：上游 head `3bf3f00`（2026-12-12，release 1.6.2）。上游仍为 CLI 单入口结构，与本地 MCP 优先架构不可整取；**维持 11-24 冻结判定，不引入**。若后续要跟，需先决策「装 agent-reach CLI + 重配 15 平台登录态」是否值得替换本地 7 篇 references。
 - **更新提示**：合入时对账上游 `agent_reach/skill/` 的 SKILL.md 与 career.md，保留本地路由表/触发词结构
 
 ### 18. simple-logic — distilled（cangjie-tools v2.5.0 生成）
@@ -322,6 +344,7 @@
 - **验证**：frontmatter 结构合规（仅 name+description）；正测应能答出并指回「第 x 节第 y 条」，反测应触发第 0 步止损或明确说「书里没写」
 - **更新提示**：上游只更新正文（README + book/）时本文件无需改动；仅当上游改 `skills/life-decision-guide/SKILL.md` 的规则本身时才需对账
 - **2026-11-24 核对**（上游 main @`49fceab`，2026-11-16）：上游改了两处规则面，**均未引入**——① 「随包自带 `references/book/`」离线打包模式（上游新增的可分发形态，本机没有该包，本地走「本地仓库 / 远程浅克隆 / curl 单文件」三条既有路径，引入会指向不存在的目录）；② `index.tsv` 预计算性价比档（上游打包产物，本机无该文件，本地仍按仓库根 `index.html` 现算并在缺索引时降级为列原始标签）。另有 `人群=` 成本标签、法定审限措辞、`第 x 步` 标题层级等小修，属正文取用面（本 skill 不内联正文），无需改本地。**本地 `第 0 步止损 / 五步流程 / 验证节` 与 `examples/retest-prompts.md` 保持不变。**
+- **2026-12-14 核对**：上游 head `2e42ee1`（2026-12-09，核实摘录 `[sic]` 拼写）。仓库仍带 `book/` 目录与 `index.tsv` 打包形态，**维持 11-24 冻结判定不引入**；其余为正文取用面小修（本 skill 不内联正文），无动作。
 
 ### 20. v1.3 毕业三件（implement-spec / pr / retro）— vendored + 本地化改写
 
