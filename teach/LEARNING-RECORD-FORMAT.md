@@ -21,6 +21,7 @@ Only include these when they add genuine value. Most records won't need them.
 - **Status** frontmatter (`active | superseded by LR-NNNN`): useful when an earlier understanding turns out to be wrong and is replaced.
 - **Evidence**: how the user demonstrated the understanding (a question answered, an exercise completed, prior experience cited). Useful when the claim might be revisited.
 - **Implications**: what this unlocks or rules out for future sessions. Worth recording when non-obvious.
+- **`next_review`**: a `YYYY-MM-DD` date for the next cold-recall check of this understanding. This is the only scheduling field in the workspace; [SKILL.md](./SKILL.md#review-loop) reads it at session start. Set it when the understanding is fresh (1 day), then move it up the ladder (1 → 3 → 7 → 14 → 30 days) each time recall succeeds; restart at 1 day after a miss. Omit it for records that are not retrieval-testable (a mission change, a stated prior-knowledge disclosure).
 
 ## Numbering
 

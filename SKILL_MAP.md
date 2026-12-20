@@ -148,8 +148,8 @@
 | **handoff** | **把当前会话压缩成交接文档**给另一个 agent 接手（跨 harness/目录/同事，要的是可移植性） |
 | **claude-handoff** | **立即把整个会话交给全新后台 agent** 继续干活，不写可移植文件 |
 | **wait-what** | **上一条没被理解**（用户困惑/反驳/你读错了意图）：停下来重述上下文、用大白话 + 仓库通用词汇重新表达 |
-| **teach** | **在本工作区教你一个新技能/概念**，跨会话状态化推进 |
-| **universal-exam-cram-coach** | **考前极速复习**：解析大纲 → wiki 知识库 + 题库 → 刷题判分 → 错题复盘（内含 9 个子 skill：exam-ingest / exam-audit / exam-cram / exam-quiz / exam-review / exam-study-guide / exam-cheatsheet / exam-tutor / confusion-tracker） |
+| **teach** | **在本工作区教你一个新技能/概念**，跨会话状态化推进；产物 lessons/reference/assets + 唯一题源 `quiz-bank.json`（三标签 🟢/🟡/⚠️）+ learning-records 的 `next_review` 间隔复习排程 |
+| **universal-exam-cram-coach** | **考前极速复习**：解析大纲 → wiki 知识库 + 题库 → 刷题判分 → 间隔复习复盘（内含 9 个子 skill：exam-ingest / exam-audit / exam-cram / exam-quiz / exam-review / exam-study-guide / exam-cheatsheet / exam-tutor / confusion-tracker；启动走 `cram` / `steady` 命名 profile，复盘顺序由 `scripts/review_schedule.py` 决定） |
 | **life-decision-guide** | **具体人生决策**：按《高性价比人生指南》先查条目再答，按成本×收益×证据等级 A/B/C 排序，每条注明出处节条 |
 
 ---

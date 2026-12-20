@@ -88,6 +88,7 @@
   - implement：补 #1196 ticket reference 句 + #1198 Skill tool 调用二处（本地栈级坑/交付标准/四状态保留）
   - setup-matt-pocock-skills：补 #1197 label 创建句；`issue-tracker-github.md`/`issue-tracker-gitlab.md` 取上游修复版（gh 命令简化、外部 PR 走 `gh pr list`、sub-issues endpoint）；`domain.md` 的 CONTEXT 化、triage-labels 本地措辞、Done-when 保留
   - handoff / claude-handoff：本地定制已覆盖上游 #272/#562 修复（固定落盘路径 / 无 shell 插值传参），**零改动**
+  - **2026-12-20 teach 本地扩展（非上游，上游同步时必须回放）**：① 新增 `QUIZ-FORMAT.md` + SKILL.md「Quiz bank and provenance」段——quiz 只从 `./quiz-bank.json` 出题、三标签（🟢/🟡/⚠️）；② `LEARNING-RECORD-FORMAT.md` 增可选 `next_review` 字段 + SKILL.md「Review loop」段——把上游只写在原则里的 spacing 落成可执行排程（1→3→7→14→30 天阶梯）。动机：teach 有教学法无证据纪律，exam 有证据纪律无教学法，两者互补项各自补齐。回放方式：上游更新 SKILL.md 后重新插入这两段（以 HTML 注释 `本地扩展（非上游）` 为锚），`QUIZ-FORMAT.md` 为本地独有文件、上游无同名文件。
   - code-review：本地深度定制版（credibility gate / manifest / 单轴 / 四轴 / negative checklists / falsify-pitfalls）为上游 #1208 的超集，**零改动**
   - 毕业三件评估见 §21。
 

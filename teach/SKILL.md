@@ -17,6 +17,7 @@ Treat the current directory as a teaching workspace. Workspace paths (`./lessons
 - `./learning-records/*.md`: A directory of learning records, which capture what the user has learned. These are loosely equivalent to architectural decision records in software development - they capture non-obvious lessons and key insights that may need to be revised later, or drive future sessions. These should be used to calculate the zone of proximal development. They are titled `0001-<dash-case-name>.md`, where the number increments each time. Use the format in [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md).
 - `./lessons/*.html`: A directory of lessons. A **lesson** is a single, self-contained HTML output that teaches one tightly-scoped thing tied to the mission. This is the primary unit of teaching in this workspace.
 - `./assets/*`: Reusable **components** shared across lessons. See [Assets](#assets).
+- `./quiz-bank.json`: The only source of quiz items. Create it lazily, before the first quiz. Use the format in [QUIZ-FORMAT.md](./QUIZ-FORMAT.md).
 - `NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
 
 ## Philosophy
@@ -108,6 +109,40 @@ For skill acquisition, difficulty is the tool. Effortful retrieval is what build
 Each of these should be based on a **feedback loop**, where the user receives feedback on their performance. This feedback loop should be as tight as possible, giving feedback immediately - and ideally automatically.
 
 For quizzes, each answer should be exactly the same number of words (and characters, if possible). Vary which position holds the correct answer across questions. Don't give the user any clues about the answer through formatting or order.
+
+### Quiz bank and provenance
+
+<!-- 本地扩展（非上游）：teach 原版只有 quiz 排版规则，没有题源纪律。 -->
+
+Write every quiz item you author into `./quiz-bank.json` before asking it, and ask only items
+that exist there. The bank is the only question source: a lesson never improvises a checkpoint
+inline, and a re-run of the same lesson reuses the same IDs. See [QUIZ-FORMAT.md](./QUIZ-FORMAT.md).
+
+Label every claim and every answer with one of three tags, and never blur them:
+
+- 🟢 **From your resources** — traceable to an entry in `RESOURCES.md`; cite the link.
+- 🟡 **AI-supplemented** — you added background the resources do not cover; say what is missing.
+- ⚠️ **AI-generated answer** — you produced the answer yourself with no source; say so plainly.
+
+When the resources cannot support an answer, abstain and record the gap under `## Gaps` in
+`RESOURCES.md` instead of guessing. Untagged teaching prose defaults to 🟡.
+
+### Review loop
+
+<!-- 本地扩展（非上游）：spacing 在上游只是原则，没有可执行载体。 -->
+
+Retrieval practice only builds storage strength if it is **scheduled**, so every session starts
+by asking what is due rather than by asking what to teach next:
+
+1. Read `learning-records/*.md` and collect entries with a `next_review:` date on or before today.
+2. Take at most three, most overdue first. For each, ask a cold recall question — no notes, no
+   hints — and only then explain what was missed.
+3. Update the record: pass moves `next_review` up the ladder (1 → 3 → 7 → 14 → 30 days); a miss
+   restarts at 1 day and deserves its own learning record about the specific gap.
+4. If more than three are due, say how many are left. Never silently drop a due item.
+
+If `learning-records/` is empty, or no record carries a date, say so and go straight to new
+material — a schedule with nothing on it is not progress.
 
 ## Acquiring Wisdom
 
