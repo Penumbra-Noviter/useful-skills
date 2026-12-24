@@ -9,16 +9,11 @@ The user has asked you to teach them something. This is a stateful request - the
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/teach` was run in; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
+Read [WORKSPACE.md](./WORKSPACE.md) before creating or resuming a course. Use the invocation directory as the course root. Keep the student surface to README.md plus lesson/, reference/ and test/.
 
-- `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
-- `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
-- `RESOURCES.md`: A list of resources which can be explored to ground your teaching in contextual knowledge, or to acquire knowledge and wisdom. Use the format in [RESOURCES-FORMAT.md](./RESOURCES-FORMAT.md).
-- `./learning-records/*.md`: A directory of learning records, which capture what the user has learned. These are loosely equivalent to architectural decision records in software development - they capture non-obvious lessons and key insights that may need to be revised later, or drive future sessions. These should be used to calculate the zone of proximal development. They are titled `0001-<dash-case-name>.md`, where the number increments each time. Use the format in [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md).
-- `./lessons/*.html`: A directory of lessons. A **lesson** is a single, self-contained HTML output that teaches one tightly-scoped thing tied to the mission. This is the primary unit of teaching in this workspace.
-- `./assets/*`: Reusable **components** shared across lessons. See [Assets](#assets).
-- `./quiz-bank.json`: The only source of quiz items. Create it lazily, before the first quiz. Use the format in [QUIZ-FORMAT.md](./QUIZ-FORMAT.md).
-- `NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
+- Keep [mission](./MISSION-FORMAT.md), [sources](./RESOURCES-FORMAT.md), preferences and [review rows](./LEARNING-RECORD-FORMAT.md) within the home. Keep one [glossary](./GLOSSARY-FORMAT.md) in reference/.
+- Use the [teach bank](./QUIZ-FORMAT.md) only for teach questions. Keep one learner-facing index in test/. In a shared course preserve coach-owned views and use exam-cram for exam grading and state changes.
+- For legacy courses read existing mission, resources, lessons, glossary and dated records in place. Reuse the original quiz-bank.json if present. Do not fork the bank or start a parallel schedule.
 
 ## Philosophy
 
@@ -28,7 +23,7 @@ To learn at a deep level, the user needs three things:
 - **Skills**, acquired through highly-relevant interactive lessons devised by you, based on the knowledge
 - **Wisdom**, which comes from interacting with other learners and practitioners
 
-Before the `RESOURCES.md` is well-populated, your focus should be to find high-quality resources which will help the user acquire knowledge. Never trust your parametric knowledge.
+Before the home has reliable sources, your focus should be to find high-quality resources which will help the user acquire knowledge. Never trust your parametric knowledge.
 
 Some topics may require more skills than knowledge. Learning more about theoretical physics might be more knowledge-based. For yoga, more skills-based.
 
@@ -47,7 +42,7 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 
 ## Lessons
 
-A lesson is the main thing you produce: the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
+Update the numbered topic note in `lesson/`. For interactive teaching create or reuse one companion in `reference/_assets/NN-topic.html` and link it from the note. Apply the HTML requirements below to that companion. For a noninteractive review use the note directly.
 
 A lesson should be **beautiful**, with clean, readable typography and layout, since the user will return to these later to review. Think Tufte.
 
@@ -63,9 +58,9 @@ Each lesson should contain a reminder to ask followup questions to the agent. Th
 
 ## Assets
 
-Lessons are built from reusable **components**, stored in `./assets/`: stylesheets, quiz widgets, simulators, diagram helpers, and anything else a second lesson could reuse.
+Lessons are built from reusable **components**, stored in `reference/_assets/`: stylesheets, quiz widgets, simulators, diagram helpers, and anything else a second lesson could reuse.
 
-Reuse is the default, not the exception. Before authoring a lesson, read `./assets/` and build from the components already there. When a lesson needs something new and reusable, write it as a component in `./assets/` and link to it; never inline code a future lesson would duplicate.
+Reuse is the default, not the exception. Before authoring a lesson, read `reference/_assets/` and build from the components already there. When a lesson needs something new and reusable, write it as a component in `reference/_assets/` and link to it; never inline code a future lesson would duplicate.
 
 A shared stylesheet is the first component every workspace earns: every lesson links it, so the lessons look like one consistent course rather than a pile of one-offs. As the workspace grows, so should the component library.
 
@@ -73,11 +68,11 @@ A shared stylesheet is the first component every workspace earns: every lesson l
 
 Every lesson should be tied into the mission - the reason that the user is interested in learning about the topic.
 
-If the user is unclear about the mission, or the `MISSION.md` is not populated, your first job should be to question the user on why they want to learn this.
+If the user is unclear about the mission, or the mission section in `README.md` is not populated, your first job should be to question the user on why they want to learn this.
 
 Failing to understand the mission will mean knowledge acquisition is not grounded in real-world goals. Lessons will feel too abstract. You will have no way of judging what the user should do next.
 
-Missions may change as the user develops more skills and knowledge. This is normal - make sure to update the `MISSION.md` and add a learning record to capture the change. Confirm with the user before changing the mission.
+Missions may change as the user develops more skills and knowledge. This is normal - make sure to update the mission section in `README.md` and update the affected review row. Confirm with the user before changing the mission.
 
 ## Zone Of Proximal Development
 
@@ -85,7 +80,7 @@ Each lesson, the user should always feel as if they are being challenged 'just e
 
 The user may specify an exact thing they want to learn. If they don't, figure out their zone of proximal development by:
 
-- Reading their `learning-records`
+- Reading the home review rows and recent mistakes
 - Figuring out the right thing to teach them based on their mission
 - Teach the most relevant thing that fits in their zone of proximal development
 
@@ -93,7 +88,7 @@ The user may specify an exact thing they want to learn. If they don't, figure ou
 
 Lessons should be designed around a skill the user is going to learn. The knowledge in the lesson should be only what's required to acquire that skill. You teach the knowledge first, then get the user to practice the skills via an interactive feedback loop.
 
-Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to keep track of them. Lessons should be littered with citations - links to external resources to back up any claim made. This increases the trustworthiness of the lesson.
+Knowledge should first be gathered from trusted resources. Use the home source section to keep track of them. Lessons should be littered with citations - links to external resources to back up any claim made. This increases the trustworthiness of the lesson.
 
 For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.
 
@@ -114,18 +109,18 @@ For quizzes, each answer should be exactly the same number of words (and charact
 
 <!-- 本地扩展（非上游）：teach 原版只有 quiz 排版规则，没有题源纪律。 -->
 
-Write every quiz item you author into `./quiz-bank.json` before asking it, and ask only items
+Write every quiz item you author into `reference/_assets/quiz-bank.json` before asking it, and ask only items
 that exist there. The bank is the only question source: a lesson never improvises a checkpoint
 inline, and a re-run of the same lesson reuses the same IDs. See [QUIZ-FORMAT.md](./QUIZ-FORMAT.md).
 
 Label every claim and every answer with one of three tags, and never blur them:
 
-- 🟢 **From your resources** — traceable to an entry in `RESOURCES.md`; cite the link.
+- 🟢 **From your resources** — traceable to an entry in the home source section; cite the link.
 - 🟡 **AI-supplemented** — you added background the resources do not cover; say what is missing.
 - ⚠️ **AI-generated answer** — you produced the answer yourself with no source; say so plainly.
 
-When the resources cannot support an answer, abstain and record the gap under `## Gaps` in
-`RESOURCES.md` instead of guessing. Untagged teaching prose defaults to 🟡.
+When the resources cannot support an answer, abstain and record the gap under `### Gaps` in
+the home source section instead of guessing. Untagged teaching prose defaults to 🟡.
 
 ### Review loop
 
@@ -134,14 +129,14 @@ When the resources cannot support an answer, abstain and record the gap under `#
 Retrieval practice only builds storage strength if it is **scheduled**, so every session starts
 by asking what is due rather than by asking what to teach next:
 
-1. Read `learning-records/*.md` and collect entries with a `next_review:` date on or before today.
+1. Read the home review rows and collect entries with a `next_review` date on or before today.
 2. Take at most three, most overdue first. For each, ask a cold recall question — no notes, no
    hints — and only then explain what was missed.
 3. Update the record: pass moves `next_review` up the ladder (1 → 3 → 7 → 14 → 30 days); a miss
-   restarts at 1 day and deserves its own learning record about the specific gap.
+   restarts at 1 day. Update the same row and record the specific gap in the mistake book.
 4. If more than three are due, say how many are left. Never silently drop a due item.
 
-If `learning-records/` is empty, or no record carries a date, say so and go straight to new
+If there are no review rows, or no record carries a date, say so and go straight to new
 material — a schedule with nothing on it is not progress.
 
 ## Acquiring Wisdom
@@ -170,6 +165,6 @@ Some learning topics lend themselves to reference:
 
 Glossaries, in particular, are an essential reference. Once one is created, it should be adhered to in every lesson.
 
-## `NOTES.md`
+## Preferences in README.md
 
 The user will sometimes express preferences of how they want to be taught, or things you should keep in mind. This is the place to record those preferences, so you can refer back to them when designing lessons or working with the user.

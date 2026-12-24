@@ -1,6 +1,6 @@
-# GLOSSARY.md Format
+# Glossary in reference/
 
-`GLOSSARY.md` is the canonical language for this teaching workspace. All explainers, exercises, and learning records should adhere to its terminology. Building it is itself part of learning: compressing a concept into a tight definition is evidence the user understands it.
+The single glossary named in [WORKSPACE.md](./WORKSPACE.md) is the canonical language for this teaching workspace. All explainers, exercises, and review rows should adhere to its terminology. Building it is itself part of learning: compressing a concept into a tight definition is evidence the user understands it.
 
 ## Structure
 
