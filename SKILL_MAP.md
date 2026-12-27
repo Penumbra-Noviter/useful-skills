@@ -1,9 +1,9 @@
-# Skill 库功能图谱（68 个顶层 skill + 2 个 fetchflow 子模块 + 9 个插件条目）
+# Skill 库功能图谱
 
-> 条数与目录对得上：68 = 库根下每个 skill 目录一个 `SKILL.md`（含 4 个 gitignore 不入库者：project-kickoff / universal-exam-cram-coach / dao-skill / reverse-engineer-anything）；`fetchflow-crawl` / `fetchflow-reverse` 是 `fetchflow/modules/*` 下的子模块 skill（也有独立 `name`，可被直接调用）；9 个插件条目由宿主插件提供、不在本仓库。
+> `project-kickoff` 随 Git 分发。外部安装项见 `PROVENANCE.md`。
 > 用途：按「要做的事 → 该用哪个 skill」反向检索。每个域一句话说清管什么，每条 skill 一句话说清何时用。
 > 记忆线索：每个 skill 的用途里都含触发词（加粗部分），看到对应场景就能想起它。
-> 库状态基线：2026-11-24（上游同步批次后）。与 `README.md` 的 9 域划分、`ask-matt` 的路由表互为校验；三者漂移时以 `ask-matt` SKILL.md 为准。
+> 本表用于导航，具体触发条件看目标技能的 `SKILL.md`。
 > 文末「相对旧版的变更」列出本次对齐的增删改名，旧版（70 条，含已移除条目）不再维护。
 
 ---
@@ -35,11 +35,11 @@
 | **grill-with-docs** | 同一套访谈，但**顺带产出 ADR 和术语表**；在工作目录里优先用它（有纸面痕迹） |
 | **loop-me** | **关于工作流 spec** 的访谈，限定本工作区内、不出目录 |
 | **to-questionnaire** | 一个**自己答不完的决策** → 转成给别人的问卷（卡点在别人脑子里时） |
-| **to-spec** | **把对话合成 spec** 并发布到项目 issue tracker（不访谈） |
+| **to-spec** | 整理已有决定，按授权发布规格 |
 | **to-tickets** | **把计划/spec 拆成 tracer-bullet 工单**，每个工单声明阻塞边，发布到配置的 tracker |
-| **wayfinder** | **超大工程（超过一次会话）**先画成决策 tickets 地图，逐票消解；地图清晰后**折回 to-spec**，不直接 implement |
-| **project-kickoff** | **一句话工程目标** → 走完整个工程开发流水线（共识→spec→并行实现→评审→收尾）；仅用户显式点名 kickoff 时激活 |
-| **doc-scaffold** | **给项目搭标准文档骨架**（AGENTS/PROJECT_REFERENCE/TO-TICKETS/DEV_LOG + DOCUMENTATION_STANDARDS + pre-commit 三道文档门禁） |
+| **wayfinder** | 规划复杂的未决问题，复用已有决策，按需交接 |
+| **project-kickoff** | **一句话工程目标** → 按风险选择共识、spec、实现、评审和收尾；仅用户显式点名 kickoff 时激活 |
+| **doc-scaffold** | **按需补全文档骨架**（只补缺失内容，按需要安装已有文档检查） |
 
 ---
 
@@ -49,14 +49,14 @@
 
 | Skill | 一句话用途（含触发词） |
 |---|---|
-| **implement** | **按 spec/单张 tickets 实现**：TDD 垂直切片 + 类型检查 + 全量测试 + 自审 |
-| **implement-spec** | **整份 spec 一次实现**：把工单读成**任务图**，按 ready frontier 并行派 implementer 子智能体，全部落在一个集成分支 |
+| **implement** | **按 spec/单张 tickets 实现**：按风险选择测试、类型检查、证伪和自审 |
+| **implement-spec** | 实现整份规格，按依赖串行或隔离并行 |
 | **pr** | **写 PR 正文**：最小可视摘要 + 前后证据 + 单向/双向门判定 |
 | **tdd** | **测试驱动开发**：先写失败测试 → 再实现 → 重构（red-green-refactor） |
 | **prototype** | **一次性原型**回答设计问题（LOGIC 逻辑 or UI 分支），答完即弃、答案折回正式代码 |
 | **setup-pre-commit** | **配 Husky pre-commit**：提交前自动格式化（lint-staged/Prettier）+ 类型检查 + 跑测试 |
 | **setup-ts-deep-modules** | **给 TS 仓库接线 dependency-cruiser**，让每个包成为深模块（实现藏在子目录，只经入口文件可达） |
-| **setup-matt-pocock-skills** | 首次使用工程类 skill 前**初始化仓库**（issue tracker、triage 标签词汇表、文档布局） |
+| **setup-matt-pocock-skills** | 按需设置追踪器、标签和文档布局 |
 | **migrate-to-shoehorn** | 测试文件里**把 `as` 断言迁移到 @total-typescript/shoehorn** |
 | **scaffold-exercises** | **生成练习目录结构**（章节/问题/解答/讲解），通过 lint |
 
@@ -70,9 +70,9 @@
 |---|---|
 | **codebase-design** | **深模块设计**：模块接口怎么切、seam 放哪、怎么让代码可测试可导航（`tdd` 与 `improve-codebase-architecture` 共用这套词汇） |
 | **domain-modeling** | **构建/打磨领域模型**：挑战模糊术语、消解一词多义、写 CONTEXT.md 或 ADR |
-| **improve-codebase-architecture** | **扫描代码库找深化机会** → 视觉 HTML 报告 → 选一个 grill 下去（语言无关，Python 亦适用） |
+| **improve-codebase-architecture** | 根据当前维护成本评估架构变化，可选 HTML 报告 |
 | **simplify-codebase** | **简化审计**：基于证据删死代码、去重、拆冗余抽象、回收熵（不做通用评审与性能调优） |
-| **code-review** | **评审定点以来的改动**：Standards + Spec 并行两轴，Falsify（构造崩溃输入）按编排方请求作第三轴，Architecture（模块结构）在 kickoff 期末审核语境加入；支持单轴增量 |
+| **code-review** | 按风险选择评审轴，支持单轴复核 |
 | **diagnosing-bugs** | **疑难 bug / 性能回归**诊断闭环：必须先建「已对这条 bug 变红的反馈环」，再根因、修、加回归测试 |
 | **retro** | **会话复盘**：回看这次编码会话， 复盘"AI 的环境"，产出是给 AGENTS.md / 钩子 / 文档结构的改进建议 |
 | **resolving-merge-conflicts** | **解决进行中的 git merge/rebase 冲突**：按意图追到双方一手来源，逐 hunk 解，从不 `--abort` |
@@ -177,13 +177,12 @@
 ```
 生态自洽问 ask-matt（全库动态路由），术语找 vibehub，造/审/进化 skill 走 dao-skill，
 逻辑检查 simple-logic，拆书蒸馏 cangjie-skill；
-立项先想有哪些面 product-facets，想法模糊上 grill 系（grilling / grill-me / grill-with-docs / loop-me），
-要立项就 to-spec → to-tickets，大工程 wayfinder，整条流水线 project-kickoff，文档骨架 doc-scaffold；
-动手写码 implement + tdd，整份 spec 并行跑 implement-spec，要验证先 prototype，出 PR 用 pr，
-环境一次 setup-pre-commit / setup-ts-deep-modules / setup-matt-pocock-skills；
-设计模块 codebase-design + domain-modeling，扫描 improve-*-architecture，删冗余 simplify-codebase；
-交付前 code-review + threat-model，出 bug 找 diagnosing-bugs，冲突 resolving-merge-conflicts，危险命令 git-guardrails；
-事后 retro 复盘环境，收尾 neat-freak，沉淀 distill-lesson，写码前查经验 kb-search，issue 走 triage；
+方向不明用 product-facets、grilling 或 wayfinder。明确点名才启用 project-kickoff。
+按需整理规格 to-spec、拆票 to-tickets、补文档 doc-scaffold。
+实现用 implement 或 implement-spec，测试先行用 tdd，验证想法用 prototype。
+结构设计用 codebase-design 或 domain-modeling，简化用 simplify-codebase。
+复核用 code-review，威胁建模用 threat-model，故障诊断用 diagnosing-bugs。
+按需复盘 retro、同步 neat-freak、沉淀 distill-lesson、查经验 kb-search。
 查资料 agent-reach / research，爬+逆 fetchflow（crawl / reverse 子模块），纯逆向 reverse-flow，社媒 museon-cli；
 文档 to-ppt + officecli（插件族 docx / pdf / pptx / xlsx），长文 writing（fragments→shape/beats，完稿 humanizer 去 AI 味），
 图示 diagram-design（54 型），笔记 obsidian-vault；
@@ -196,7 +195,7 @@
 
 ## 相对旧版的变更（对齐 2026-10-23 库状态）
 
-旧版记 70 条，与当前库的差异如下，逐条已在上文落实：
+以下对照保留当时记录。当前调用条件见上方各技能入口。
 
 | 变更 | 说明 |
 |---|---|

@@ -27,7 +27,7 @@ disable-model-invocation: true
 4. **标质量硬约束** —— 引用 ISO 25010 词表，逐条标硬 / 软。
 5. **逐面拍板** —— 对每面显式判定「激活/关闭 + 深度」，对每质量属性判定「硬/软」。
 6. **输出面地图** —— 见 Output Protocol。
-7. **路由执行** —— 执行与校验交给 project-kickoff / tdd / code-review 等，本 skill 不替它们跑流程。
+7. **交接**　完成请求的面地图即停止。后续实现或评审按实际需求安排，只有用户明确点名才使用 project-kickoff。
 
 ## Output Protocol
 
@@ -42,7 +42,7 @@ disable-model-invocation: true
 ## Boundaries
 
 - 推导不替拍板：f 产出候选面与风险提示，激活 / 深度由开发者判定。
-- 不 OWN 执行与校验：路由给现有 skill，不重写 project-kickoff / tdd / code-review。
+- 只交付范围分析，不启动开发或验证。
 - 质量属性不深入测量：词汇引用 ISO 25010、机制借鉴 ATAM，不重造质量模型。
 - 不适用：一次性脚本（无需分面）、已有完整方法论且不愿变更的项目。
 

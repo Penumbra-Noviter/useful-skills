@@ -3,7 +3,7 @@
 > 整个用户 skill 库实际是一个 git 仓库目录 `D:\Deepseek harness\.dsh\skills`（branch `main`）。
 > `C:\Users\Administrator\.zcode\skills` 是指向它的 **Junction（目录联接）**，不是副本、不是软链符号——所以「zcode 侧路径」与「真实仓库路径」指的是同一份文件，改哪边都是改这里。
 > dao 三件套与下面的同构 skill 同处一库，无物理分仓。
-> 本文与 `SKILL_MAP.md`（功能反向检索）、`README.md`（对外介绍 + 9 域表）、`ask-matt`（动态路由表）四者互为校验；冲突时以 `ask-matt` SKILL.md 为准。
+> 本文与 `SKILL_MAP.md`、`README.md`、`ask-matt` 用于导航。执行条件以各技能当前入口为准。
 
 ## 一、dao 三件套（skill 领域的元编排，2026-08-27）
 
@@ -55,11 +55,10 @@ dao-skill（元设计器/生命周期管理层）
 **ask-matt（全库路由器）** — 库中编排层级最高
 - 定位：`Router over the skills in this repo`；整个库的顶层路由图，`disable-model-invocation`，用户手动 `/ask-matt` 触发
 - 路由契约：
-  - 主流程（idea → ship）：`/grill-with-docs`（有工作目录时；无目录用 `/grill-me`）→（跨 phase 用 `/handoff` 桥接 `/prototype` 验证回路）→ 多会话工程走 `/to-spec` → `/to-tickets`（tracer-bullet 工单带阻塞边）→ 每票 `/implement`（内部驱动 `/tdd`，一个红绿切片一次）；想把整份 spec 一次 orchestrate 完 → `/implement-spec`（任务图 + ready frontier 并行 implementer + 单集成分支）→ 上 PR 时 `/pr` 塑形 PR 正文 → 提交前 `/code-review` → 事后 `/retro` 复盘环境
-  - on-ramp：`/product-facets`（新项目或审计既有项目 → 面图带进主流程）；`/triage`（外部来的 bug/请求 → agent-ready issue → `/implement` 认领，自己产出的工单不 triage）；`/diagnosing-bugs`（硬 bug，修后依情况衔接 `/improve-codebase-architecture`，事后跑 `/retro`）；`/wayfinder`（浓雾大工程 → 地图清晰后**折回 `/to-spec`**，不可直接 `/implement`）
+  - 按当前任务推荐能直接解决问题的入口。仅在需要时补充设计、分工或复核。
   - 词汇下垫层（model-invoked，跑在别的 skill 底下）：`/domain-modeling`（领域词汇 + ADR）、`/codebase-design`（深模块词汇，`/tdd` 与 `/improve-codebase-architecture` 共用）
   - 推理下垫层：`/simple-logic`（9 张逻辑能力卡，Falsify 轴、AGENTS.md 对抗性自检、grill 家族共用的具名检查表）
-  - 前置条件：先跑 `/setup-matt-pocock-skills`（配置 issue tracker / triage 标签 / 文档布局）
+  - 仅在需要配置追踪器或标签时使用 `/setup-matt-pocock-skills`。
 - 与 dao-skill 关系：同为"元路由"，作用域不同——ask-matt 路由全库工程流，dao-skill 路由 skill 领域
 
 **fetchflow（采集+逆向薄编排层）** — 与 dao-skill 结构同构度最高
@@ -69,14 +68,8 @@ dao-skill（元设计器/生命周期管理层）
 - 输出：统一 `shared-evidence-protocol` 结构；证据绑 url/offset/函数/字符串/哈希/status_code
 - 边界：不重写 crawl4ai 提取策略与反爬逻辑、不重写 reverse-flow 阶段流程与证据协议；红线=不采集受法律保护数据、不做 DoS
 
-**project-kickoff（工程全流程总编排）**
-- 定位：一句工程目标 → 走完整工程开发规范直到交付；是 ask-matt 主流程的"自动化版执行器"
-- 激活契约：**仅用户显式点名时激活**（kickoff / 用 kick / 接续 kick / 继续 kick 流），不自动触发；支持从部分完成的任务续接
-- 编排契约（以派发子智能体为主，非命名 skill 路由）：
-  - 路由决策四维：产品效果确定度 / 实现路径确定度 / 规模初判 / 确认档位（谨慎/快速/全自动，任意档下阻断性修复、删除清场、最终交付都要用户确认）+ 项目模式（完整/轻量）
-  - 分支 A（雾厚）：**Wayfinder 子智能体** → 地图内 prototype / research / grilling 类型票嵌套对应子智能体 → 折回主线；no-fog 早退 = 空地图直接进主线
-  - 分支 B（主线）：preflight（知识库预检 → 工程 preflight → 技术债预检 → 交付形态确认 → 骨架检查）→ **Grilling 子智能体** → **plan-tickets 子智能体**（spec + 工单带文件范围/共享文件清单/阻塞边/元数据表，切票上限 1000 行/10 源文件）→ spike/research 分流（技术风险点）→ 依赖分析后**串并行分发多个 Implement 子智能体**（worktree 隔离）→ 测试诚实协议 + 四状态报告 + 完成门校验 → **code-review 子智能体**（含修复轮次上限）→ **Neat 收尾**
-- 空返回降级：spike/research 子智能体连续 2 次空返回 → 有界验证任务主会话直做，不三派不上报
+**project-kickoff（按风险编排）**
+- 仅在用户明确点名时启用，从已有进度续接。阶段选择、隔离与验证见 [技能入口](project-kickoff/SKILL.md)。
 
 **finesse-ui（UI 域路由入口）**
 - 定位：高端 Web 界面 skill 入口，按 register 路由
@@ -87,9 +80,9 @@ dao-skill（元设计器/生命周期管理层）
 
 ### 第二层 · skill 内子智能体分派（编排但不跨命名 skill）
 
-- **code-review**：按固定点 diff 派轴评审——Standards 与 Spec **并行**；Falsify（构造让改动崩溃的输入/状态）在编排方请求时作**第三轴**；Architecture（模块结构评估）在 kickoff 期末审核语境加入成四轴。支持编排方要单轴（单轴增量跑）；审计者姿态（只报问题不修）；本文件是 `agents/code-review.md` 的唯一来源
-- **implement-spec**：读 to-tickets 产物成**任务图** → 按 ready **frontier** 并行派 implementer 子智能体 → 全部落在**一个集成分支**；适合"想编排整份 spec"而非逐票手动推
-- **wayfinder**：大工程 → issue tracker 上的共享地图 + decision tickets（research / prototype / grilling / task 四类，HITL vs AFK），逐票消解到路径清晰；每张 grilling 票**同时调用 grilling + domain-modeling 两个 skill**；产**决策不产交付物**，地图清晰即交棒回 `/to-spec`；（project-kickoff 分支 A 以子智能体方式嵌套消费它）
+- **code-review** 按变更选择相关评审轴。局部复核可直接进行。
+- **implement-spec** 按依赖实现整份规格，独立工作可隔离并行。
+- **wayfinder** 用决策地图澄清大型任务，规划完成后按目标交接。
 - **research**：委托后台 agent 读 primary source，产出带引用的 markdown 文件，供主流程消费（喂给 grill-with-docs / to-spec）
 
 ### 第三层 · 领域内分工流水线（writer 域）
@@ -119,12 +112,7 @@ dao-skill（元设计器/生命周期管理层）
 
 ### pre-commit 门禁
 
-`.githooks/pre-commit`（已启用：`core.hooksPath = .githooks`）在**新增/删除/变更 skill** 时强制两件事同步：
-
-1. `ask-matt` 的全库路由表登记（新增 skill 未登记 → 拦截；删除 skill 未清残 → 拦截）
-2. `README` 的 skill map 同步（commit 后的库事实与地图漂移 → 拦截）
-
-因此任何 skill 增删改的提交，实际要一并改的是：`SKILL.md` + `ask-matt` + `README`（+ 涉及来源时 `PROVENANCE.md`）；若新增/删除改变了数量与归类，再同步 `SKILL_MAP.md` 与本文件。
+`.githooks/pre-commit` 按暂存区核对 `ask-matt` 与 `README` 中的技能登记。新增或删除时同步名称，定位变化时核对相关说明。
 
 ## 四、与 dao 三件套的关系
 
@@ -133,7 +121,7 @@ dao-skill（元设计器/生命周期管理层）
 | 编排作用域 | skill 领域（元设计器 → 执行器） | 全库工程流（ask-matt）/ 采集逆向（fetchflow）/ 工程流程（project-kickoff）/ UI 域（finesse-ui） |
 | 编排机制 | 命名 skill 路由（dao → skill-authoring / cangjie） | 命名 skill 路由（fetchflow → crawl4ai+reverse-flow；finesse-ui → zine-ui+diagram-design）；writing 薄路由（→ fragments/shape/beats/humanizer）；或子智能体分派（project-kickoff / implement-spec / code-review / wayfinder） |
 | 分工层级 | 元设计器 → 执行器（创作/蒸馏） | 路由器 → 执行器（同）；原语 → 包装（grilling；writing explore/exploit；kb-search/distill-lesson 读写双半环） |
-| 编排强度 | 强（dao 决策、执行器干活） | 最强 ask-matt（全库路由）→ project-kickoff/fetchflow/finesse-ui（域编排）→ implement-spec（spec 级并行）→ writing 编排层（域内薄路由）→ code-review/wayfinder/research（内部分派）→ 最弱 grilling 原语（纯分工） |
+| 编排范围 | 设计与写作 | 按具体技能请求选择阶段，委托和并行另看授权及隔离条件 |
 
 ## 五、本次对齐的变更（2026-10-23）
 
@@ -141,11 +129,11 @@ dao-skill（元设计器/生命周期管理层）
 |---|---|---|
 | 库路径表述 | `~/.zcode/skills` → 符号链接 | Junction（目录联接）→ `D:\Deepseek harness\.dsh\skills`，同一份文件 |
 | dao 三件套安装位置 | 写作 `C:\...\.zcode\skills\<name>` | 写作真实路径 `D:\Deepseek harness\.dsh\skills\<name>`（Junction 侧等价但易误判为独立副本） |
-| 库规模 | 70 个 skill（含 4 条已失效条目） | 68 个仓库内 skill（含 4 个 gitignore 不入库）+ 9 个插件族条目 |
+| 库规模 | 早期登记含失效条目 | 分发范围查 `PROVENANCE.md` 和 Git 跟踪清单 |
 | diagram-design | 27 图型 | 54 图型 |
-| code-review 轴 | Standards / Spec / Falsify 三子智能体并行 | Standards+Spec 并行、Falsify 按需第三轴、Architecture 入 kickoff 期末；支持单轴增量 |
-| 实现侧 | 只有 implement | 增 implement-spec（任务图 + frontier 并行 + 单集成分支）、pr（PR 正文） |
-| 复盘 | 未记录 | retro（复盘改环境不改代码），diagnosing-bugs 修完也跑它 |
+| code-review 轴 | 多轴固定并行 | 按影响选择，支持单轴 |
+| 实现侧 | 只有 implement | 整份规格可用 implement-spec |
+| 复盘 | 未记录 | 用户需要复盘时使用 retro |
 | 推理层 | 未记录 | simple-logic（9 张逻辑能力卡），ask-matt 有独立 `Reasoning underneath` 章节 |
 | 文档族命名 | `document-skills:docx/pdf/pptx/xlsx` | `documents:docx` / `pdf:pdf` / `presentations:pptx` / `spreadsheets:xlsx` |
 | 图表编排 | `open-kimi-ppt` | 已改名 `to-ppt`（PPTD 工程 + 本地 .pptx） |

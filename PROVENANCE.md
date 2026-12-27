@@ -2,9 +2,11 @@
 
 本文件记录 skill 库中每个 skill 的上游来源、本地版本与本地改动，是**更新 skill 库时的事实依据**。同步上游前先查本文件对应条目；同步后更新本文件的「同步日期 / 上游版本 / 改动摘要」。
 
+**本地流程适配（2026-12-28）**　按用户要求调整开发技能的默认触发和文档示例。同步上游时保留按需路由、显式授权及仓库验证约束。下文日期化的旧流程仅说明当时来源，执行以当前技能入口为准。
+
 判定口径：**vendored** = 直接复制上游文件；**distilled** = 蒸馏/改写，非逐字复制；**自研** = 无上游，本地原创；**封装** = 本地写的外壳 + 调用第三方工具。
 
-**入库范围（2026-11-24 复核注记）**：磁盘 68 个 skill 中 4 个经 `.gitignore` 有意排除、不随 git 分发——`project-kickoff`（§12）、`dao-skill`（§26，外部实装自带 .git）、`universal-exam-cram-coach`（§27，机器特定）、`reverse-engineer-anything`（§28，`rea setup` 自管）；git 实际跟踪 64 个顶层 skill（另含 fetchflow 2 个嵌套模块文档）。
+**入库范围**　`project-kickoff` 在 Git 跟踪范围内。`dao-skill`（§26）、`universal-exam-cram-coach`（§27）和 `reverse-engineer-anything`（§28）由本机单独维护。
 
 ---
 
@@ -24,7 +26,7 @@
 | to-ppt（原 open-kimi-ppt） | 自研（逆向）+ 机制吸收 | 无主上游（Moonshot PPTD 格式；规划/原生深度机制吸收自 [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master)，MIT） | MIT 机制部分（吸收来源） | — | 2026-08-08 · 2026-10-23 更名+吸收 | ❌（机制部分可追踪） |
 | neat-freak | vendored + 本地化 | [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills)（neat-freak/，用户 2026-08-13 确认） | — | 4.0.0-zh（上游 4.0.0 + 本地保留 v3 结构） | 2026-08-11 · 2026-11-24 同步 · 2026-12-14 核对（上游仅删 evals/，本地未引入） | ✅ |
 | context-monitor | 自研（推断）／已移除 2026-09-20 | 无 | 无 | — | 2026-08-06 | — |
-| project-kickoff | 自研 | 无（符号链接 → `.cc-switch/skills/project-kickoff/`） | 无 | 有 REVISIONS.md | 独立维护 | ❌ |
+| project-kickoff | 自研 | 无 | 无 | 见 REVISIONS.md | 随本仓库分发 | Git |
 | simplify-codebase | vendored + 适配 | [tt-a1i/simplify-codebase](https://github.com/tt-a1i/simplify-codebase) | MIT | — | 2026-08-29 | ✅ |
 | agent-reach | vendored（skill 文档层） | [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) | MIT（上游） | 15 平台（上游已 16） | 2026-08-26（未登记，本次补） | ✅（上游有更新未合入） |
 | reverse-skill（选择性吸收） | vendored(3 refs) + distilled(1) | [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) | MIT（主体；CTF 子包 GPLv3 未吸收） | v1.0.1 | 2026-09-01 | ✅ |
@@ -241,10 +243,9 @@
 - 77430e9 导入时即存在；中文内容、无 LICENSE、无来源标记 → 判为自研。若实际来自某处请补记（条目已删，git 历史或本存档可溯）
 - **移除（2026-09-20）**：功能与主力 agent（ZCode / dsh）的原生实时 token 占用监控重复，用户拍板删除
 
-### 12. project-kickoff — 自研（独立位置）
+### 12. project-kickoff — 自研
 
-- **物理位置**：真实维护位置 `/c/Users/Administrator/.cc-switch/skills/project-kickoff/`（独立目录，自带 REVISIONS.md / TO-TICKETS.md）。本仓库目录**原为符号链接、现为实体镜像**（2026-11-04 核对：LinkType 空、内容与 .cc-switch 侧 diff 一致），不随 git 分发（.gitignore 有意排除）
-- **同步**：在 .cc-switch 真实位置维护；镜像化后两侧需人工对齐，同步任一侧后 diff 核对
+在本仓库 `project-kickoff/` 维护。2026-12 起按 Git 历史回溯，旧镜像同步方式已退役。
 
 ### 13. simplify-codebase — vendored + 适配（dao-skill 评估后入库）
 

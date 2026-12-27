@@ -10,50 +10,36 @@ You don't remember every skill, so ask.
 
 Before stating what a skill does or recommending a step be skipped, read that skill's SKILL.md: the summaries here are for orientation only.
 
-A **flow** is a path through the skills. Most paths run along one **main flow**, and three **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.
+## Choose the next step
 
-## The main flow: idea → ship
+Recommend the smallest step that satisfies the request. Stop once the user has the answer or deliverable.
 
-The route most work travels. You have an idea and want it built.
-
-1. **`/grill-with-docs`** sharpens the idea by interview. Start here whenever you are **working in a working directory**: it's stateful, retaining what it learns in `CONTEXT.md` and ADRs. (No working directory? Use `/grill-me` instead, covered under Standalone. Both run the same `/grilling` primitive; `grill-with-docs` is the one that leaves a paper trail, which makes it the better of the two whenever a repo is there to leave it in.)
-2. **Branch: can you settle every question in conversation?** If a question needs a runnable answer (state, business logic, a UI you have to see), detour through a prototype, bridged by **`/handoff`** in both directions (a prototype lives in its own directory, which is exactly what `/handoff` is for; see Phase boundaries):
-   - **`/handoff`** out, then open a fresh session against that file,
-   - **`/prototype`** to answer the question with throwaway code,
-   - **`/handoff`** back what you learned, and reference it from the original idea thread.
-3. **Branch: is this a multi-session build?**
-   - **Yes** → **`/to-spec`** (turn the thread into a spec), then **`/to-tickets`** to split it into tracer-bullet tickets, each declaring its **blocking edges**. A ticket is a vertical slice carrying its own tests, default target ~500 changed lines (hard caps: 1000 / single-digit source files / ≤8 acceptance criteria / ≤3 new seams); a **wide refactor** — one mechanical change whose blast radius fans across the repo, where no vertical slice can land green — is the exception, sequenced **expand–contract** (add the new form beside the old, migrate call sites in batches, delete the old form last) rather than sliced. On a local tracker that's one file per ticket under `.scratch/<feature>/issues/`, worked blockers-first by hand; on a real tracker the edges become native blocking links, so any ticket whose blockers are done can be grabbed: kick off **`/implement`** per ticket, **`/clear`ing context between each one**. Each run needs only its ticket and the spec, so the last one's context is disposable. For the whole spec in one run, **`/implement-spec`** reads the tickets as a **task graph**, runs implementer subagents across the ready **frontier** in parallel, and lands everything on one **integration branch** — reach for it when you'd rather orchestrate the build than drive each ticket yourself.
-   - **No** → **`/implement`** right here, in the same context window.
-
-   Either way, **`/implement`** builds each issue by driving **`/tdd`** internally (one red-green slice at a time), then commits its work, then closes out by running **`/code-review`** on the diff — a multi-axis review (Standards + Spec in parallel, **Falsify** when the orchestrator requests it; Architecture when a kickoff's final audit asks for module-structure assessment) — and commits any fixes on top. Its delivery bar is a **test-honesty protocol** (every PASS carries command + exit code + Expected/Actual, freshly generated this session — confidence is not evidence, exit code 0 is; weakening an assertion to get green counts as laundering, fix the code instead) plus a **four-state report** replacing pass/fail: `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` (context exhausted → hand off, don't push on degraded), `BLOCKED` (no same-model retry — escalate the model or swap the implementer). When the stack involves FastAPI / SQLAlchemy / Pydantic v2 / PySide6, it also reads its own `references/stack-pitfalls.md` rather than re-deriving known traps from memory. When the work goes up as a pull request, **`/pr`** shapes the body: the smallest visual that shows the change, before/after evidence that it works, and a one-way or two-way door call. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point. **`/retro`** closes the loop: after a build — especially one that went sideways — it looks back over the session and suggests changes to the agent's **environment** (navigation pointers, automated checks, coding standards, steering files), not the code. When review or self-check needs a named falsification checklist, the Falsify axis pulls in **`/simple-logic`**'s capability cards (fallacy-detector, argument-evaluator, root-cause; see Reasoning underneath).
-
-### Context hygiene
-
-Keep steps 1–3 in **one unbroken context window** (don't compact or clear until after `/to-tickets`) so the grilling, spec, and tickets all build on the same thinking. Each `/implement` then starts fresh, working from the ticket and its spec. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
-
-The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it before `/to-tickets`, don't push on degraded; `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
+- Use **`/implement`** for a clear change. Use **`/tdd`** to reproduce bugs and verify behavior. Request **`/code-review`** for independent review when the risks or user warrant it.
+- Use **`/grill-with-docs`** when decisions need discussion and documentation. Use **`/prototype`** for a specific feasibility question.
+- Use **`/to-spec`** to capture decisions, **`/to-tickets`** to coordinate separate deliverables and **`/implement-spec`** for an entire specification. Reuse existing artifacts.
+- Use **`/pr`** for pull request descriptions and **`/retro`** for a requested retrospective. Setup, handoffs and cleanup each have their own triggers.
 
 ## On-ramps
 
-A starting situation that generates work, then merges onto the main flow.
+Use these routes when their specific need arises.
 
-- **A new project — or auditing an existing one** → **`/product-facets`**. It derives which orthogonal facets (功能/UI/责任/安全/发布/运维/文档…) the project needs from its **基调** (交付意图 × 业务性质 × 质量强度), each designed and verified separately, so "功能能跑、其他面裸奔" doesn't happen. Carry the facet map into the main flow.
+- **`/product-facets`** helps define which aspects of a product matter when project scope is uncertain.
 
 - **Bugs and requests piling up** → **`/triage`**. It moves issues through triage roles and produces agent-ready issues, which **`/implement`** later picks up.
 
   Triage is only for issues **you didn't create**: bug reports, incoming feature requests, anything that arrives raw. Tickets that `/to-tickets` produced are already agent-ready, so **don't triage them**.
 
-- **Something's broken** → **`/diagnosing-bugs`**. For the hard ones: the bug that resists a first glance, the intermittent flake, the regression that crept in between two known-good states. It refuses to theorise until it has a **tight feedback loop** (one command that already goes red on *this* bug), then fixes with a regression test. Every command, output and artifact it shows you is **redacted first** (secrets become `<REDACTED>`, loops are built against env vars so the credential never reaches the transcript) — if redaction leaves too little to diagnose, it says so and asks instead of pasting the raw. Once the fix is in, its post-mortem runs **`/retro`** in the same session to ask what would have prevented the bug; where the real finding is that there's no good seam to lock it down, that's a job for **`/improve-codebase-architecture`**.
+- **`/diagnosing-bugs`** reproduces difficult bugs, tests hypotheses and verifies a regression fix. Redact secrets from any evidence.
 
-- **A huge, foggy effort: a greenfield project or a huge feature build, too big for one session** → **`/wayfinder`**, the most cognitively demanding flow here. When the way from here to the destination isn't visible yet, it charts a **shared map** of **decision tickets** on the issue tracker and resolves them one at a time, producing **decisions, not deliverables**, until the fog is pushed back and the way is clear. The map is a single `wayfinder:map`-labelled issue acting as an index, its tickets are child issues, and with no tracker configured it defaults to the local-markdown one; everything the human reads names a ticket by **title**, never by bare `#id`. Where **`/grill-with-docs`** sharpens an idea you can hold in one session, wayfinder is for the idea you can't, and it's slower and denser, so save it for exactly that, never a well-scoped feature.
+- Use **`/wayfinder`** when a large effort needs a decision map. Publishing issues externally requires authorization.
 
-  When the map clears, **it hands off, it doesn't build**: merge onto the main flow at **`/to-spec`**, which collapses the map's linked decisions into a buildable plan, then `/to-tickets` and `/implement` as usual. Looping the map straight into `/implement` skips that collapse and throws the linked detail away, so go straight to `/implement` only when the effort turned out genuinely small.
+  Reuse the map when planning. Only create a separate spec or tickets if needed.
 
 ## Codebase health
 
 Not feature work, just upkeep.
 
-- **`/improve-codebase-architecture`** runs whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on. It is language-agnostic, so it covers a Python codebase as well as any other.
+- **`/improve-codebase-architecture`** investigates demonstrated friction. A survey may find no worthwhile changes.
 
 ## Vocabulary underneath
 
@@ -89,7 +75,7 @@ Off the main flow entirely.
 - **`/loop-me`** is `/grilling` scoped to this workspace: grill me about the specs for the workflows I want to build here, without leaving the directory. In-repo counterpart of `/grill-me`'s stateless interview.
 - **`/resolving-merge-conflicts`** works an in-progress merge or rebase conflict hunk by hunk, resolving by **intent** traced to each side's primary source rather than by picking lines, then finishes the operation. It never runs `--abort`. Standalone and off every flow: reach for it when you are already mid-conflict.
 - **`/prototype`** is a small, throwaway program that answers one design question: does this state model feel right, or what should this UI look like. Throwaway is a constraint on how the code is written, not a promise to destroy it: the answer folds into the real code, and the prototype itself is kept as a **primary source** on a `prototype/<name>` branch out of main, pointed at from the implementation issue. It's the detour in step 2 of the main flow, but reach for it any time a design question is hard to settle on paper.
-- **`/research`**: delegate reading legwork to a **background agent**: it investigates a question against **primary sources**, then leaves a cited Markdown file in the repo. Keep working while it reads. The file it produces is something to take *into* the main flow at `/grill-with-docs`, since research feeds the thinking rather than replacing it.
+- **`/research`** investigates a specific question using primary sources. Reuse the resulting evidence where needed.
 - **`/to-questionnaire`** comes in when the thing blocking you isn't in your head or the codebase but in **someone else's**, and it writes them a questionnaire to fill in. It's the inverse of `/grill-me`: instead of interviewing you about the subject, it interviews you about the **send** (who it's going to, what you need back) and aims the questions at the gap. What comes back is material for `/grill-with-docs` or `/to-spec`.
 - **`/wizard`** is for the steps only a **human** can take: provisioning infrastructure, setting up credentials or CI secrets, clicking through an unfamiliar third-party dashboard, running a one-off migration or cutover. It generates an interactive bash script that opens each URL, captures each value, and writes it into `.env` and GitHub secrets, so the procedure stops being something you re-explain to an agent every time. Model-invoked, so the agent reaches for it the moment it hits a wall only you can pass. If the agent could just do it itself, it should; this is for where a human is genuinely in the loop.
 - **`/wait-what`** is the corrective for a message that didn't land. Use it mid-conversation, inside any other skill, and the agent re-pitches what it just said with the context you were missing, in plain English, using the `CONTEXT.md` vocabulary. It works after the fact; `/grill-with-docs` is the upfront cure, because a shared language agreed early is what stops the jargon arriving at all.
@@ -135,17 +121,17 @@ Beyond the engineering flow. Ask here when the work isn't shipping application c
 - **`/vibehub`**: translate vibe-coded descriptions into precise terminology mid-task (tooltip, hover…).
 - **`/vision`**: identify and analyze local or web images via vision.js — the first reach when the user asks to analyze/describe/identify an image, or when the message carries "Saved attachments:"; also the fallback when the View agent is unavailable.
 - **`/distill-lesson`**: distill this session's lessons into atomic notes in the Obsidian knowledge base, per the project's AGENTS.md §3.5 knowledge-loop convention (沉淀/复盘). The lesson itself belongs **only** in the knowledge base — not in zcode memory or any other memory system.
-- **`/kb-search`**: read the dev knowledge base (demo vault) for hard-won lessons at the moments they matter — before writing tests, refactoring, or on a debugging failure. Retrieve ≤5 hits from 经验/ notes (read-only). The read half of the knowledge loop; `/distill-lesson` is the write half.
-- **`/neat-freak`**: knowledge & governance closeout — reconcile docs/rules/memory with code reality, audit workspace residue, produce a pending-deletion list for confirmation.
+- **`/kb-search`** retrieves prior lessons when relevant. Use **`/distill-lesson`** for a new reusable lesson.
+- **`/neat-freak`** reconciles requested documentation or release state. Inspect residue only within scope and confirm cleanup targets before deletion.
 - **`/simplify-codebase`**: evidence-backed code simplification audit — dead code, duplicate state, redundant abstractions.
 - **`/git-guardrails-claude-code`**: install Claude Code hooks that block destructive git commands (push, reset --hard, clean, branch -D).
 
 ### One-shot tooling (engineering ecosystem)
 
-- **`/setup-matt-pocock-skills`** is the Precondition above — one-time repo bootstrap.
-- **`/project-kickoff`** is the full engineering pipeline from one goal sentence: Grilling consensus → spec/tickets → parallel Implement agents → code-review → Neat cleanup. It activates **only when the user explicitly names it** (kickoff / 用 kick / 接续 kick / 继续 kick 流) — it never self-triggers, so do not reach for it just because someone says "启动项目 / 布置任务 / 开始这个工程": that phrasing without a kickoff call means the main flow's manual steps 1–3, with kickoff offered as the one-sentence alternative rather than taken unilaterally. Once activated it profiles existing artifacts to resume mid-flight (a declared resume point, or inference from consensus / spec / ticket list / orchestration files), reads its `QUICKREF.md` first, and runs under two independent dials: a **confirmation tier** (谨慎 = every gate waits on you / 快速 = preflight+tickets+dispatch merged into one go-ahead / 全自动 = only consensus, deletion list and final acceptance) and a **project mode** (完整 vs 轻量, where 轻量 collapses the four-axis review to tests+smoke+main-session self-audit and skips packaging and lesson distillation).
+- **`/setup-matt-pocock-skills`** configures integrations on request.
+- **`/project-kickoff`** coordinates the stages needed for the current risk and scope. Only invoke when explicitly named.
 - **`/setup-pre-commit`**: Husky + lint-staged (Prettier), typecheck, and tests on commit.
-- **`/doc-scaffold`**: stand up a project's documentation structure and its mechanical gates — the standard four (AGENTS/PROJECT_REFERENCE/TO-TICKETS/DEV_LOG) plus optional CODE_WIKI, a DOCUMENTATION_STANDARDS table, and pre-commit checks, all mechanically verified.
+- **`/doc-scaffold`** fills requested documentation gaps. Hook installation requires a separate need and authorization.
 - **`/setup-ts-deep-modules`**: wire dependency-cruiser so each package is a deep module; implementation reaches main through entry-point files.
 - **`/migrate-to-shoehorn`**: migrate test `as` assertions to @total-typescript/shoehorn.
 - **`/scaffold-exercises`**: create exercise structures (sections/problems/solutions/explainers) that pass linting.
@@ -160,7 +146,3 @@ Provided by plugins, not files in this repo; amount to `family:skill` invocation
 - **`android-emulator:android-dev`**: Android app build/run/inspect/light automation (screen capture, UI tree, logs, tap/swipe/type).
 - **`computer-use:computer-use`**: full desktop control — operate the machine's GUI directly as a fallback when browser or device automation isn't the right tool.
 - **`plugin-creator:plugin-creator`**: scaffold and package a new plugin (a family of skills) per the plugin authoring guide.
-
-## Precondition
-
-**`/setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work.

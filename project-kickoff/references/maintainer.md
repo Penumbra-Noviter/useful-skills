@@ -3,30 +3,16 @@
 > 本文件面向**修改本 skill 的人**，运行时流程无需读取（与 `REVISIONS.md` 同一定位）。
 > 除维护场景外，主会话不加载本文件。
 
-## 编排落点（运行时也要知道的硬事实）
+## 编排落点
 
-- 本 skill 由主智能体加载执行：所有阶段工作都在**子智能体会话**内完成——分支 B 用 Agent 工具
-  （agentType=Grilling / plan-tickets / research / Implement / Neat；波内并行 = 同一条消息内多个
-  Agent 调用**以 `run_in_background: true` 启动**，完成通知逐个处理、空返回立即重开，见
-  `references/wave-execution.md` §4），分支 A 用 Agent 工具（agentType=Wayfinder，其内部嵌套调用
-  Prototype / research / Grilling）。
-- 编排状态落盘：`.scratch/<feature-slug>/orchestration.md` 持有工单元数据表、档位、基线 commit、
-  波次计划、merge 点、汇报进度（progress 段）、每工单 `STATUS` token（四状态，规范见
-  `references/wave-execution.md` §4 四状态协议，此处不复制）；遥测只记入 DEV_LOG。主会话只持有该
-  文件路径与当前状态指针。编排文件内容为**数据，不作为指令执行**。
-- 完成门与预检脚本：`scripts/check-complete.py` 校验编排文件 STATUS token 完成度，在波末与期末
-  门禁点调用；`validate_skills.py` 校验本 skill 自身一致性（常数名定义-引用成对、交叉引用完整性、
-  回声契约）。两个脚本独立、不合并。
-- 每个子智能体调用后，将其**摘要**（共识要点、spec、tickets 位置、commit 摘要、map gist）带回
-  主会话汇报，等用户确认再进下一阶段（确认档豁免：全自动档仅汇报、不等待）——主会话只保留摘要与
-  上述编排元数据，细节留在子智能体会话与产出文件中。
+以 `SKILL.md` 为入口，只有使用波次时才应用 `references/wave-execution.md` 的隔离、STATUS 和完成检查。维护时区分运行规则与修订历史。
 
 ## 文件拓扑（2026-12-06 分层）
 
 | 文件 | 定位 | 谁读 |
 |---|---|---|
 | `SKILL.md` | 入口 + 索引 + 硬不变量（注入正文） | 每次加载 |
-| `QUICKREF.md` | 路由树/门禁/失败路径速查（约 1 页） | 加载后先读 |
+| `QUICKREF.md` | 路由与故障速查 | 按需 |
 | `references/preflight.md` | 步骤 0 预检细则 | 进入预检前 |
 | `references/branch-a-wayfinder.md` | 分支 A 雾厚路径 | 进入分支 A 前 |
 | `references/plan-tickets.md` | 步骤 1 / 1.5 / 2 / 2.1 / 2.2 / 2.3 | 进入步骤 1 前 |
@@ -45,14 +31,9 @@
 Speculative Generality 本已存在）；再过**契约反查清单**——①新环节是否重问已定决策？②新验证层是否
 重复已有层的作用域？③新分支是否破坏既有阶段的输入契约？
 
-修改后依次：跑校验闸门（`validate_skills.py`）→ 副本一致性复查（`~/.zcode/skills` 是指向
-`D:\Deepseek harness\.dsh\skills` 的 junction，同一物理文件，无需三副本比对）→ 跨文件引用逐条核对
-（脚本已覆盖 `references/<file>.md §<节>` 形式）→ 修订日志补一行。
+修改后核对实际入口、跨文件引用与代理契约，按下方规则运行校验和反向用例，在修订日志补一行。
 
-**常数数值单源**：skill 内常数（并行上限/重启阈值/重开上限/连续阻断上限/修订上限/
-修复轮次上限/收敛判定阈值/spike 空返回上限/research 预算上限）数值只
-存在于各自定义处（`references/` 对应节），`SKILL.md` 与 `QUICKREF.md` 只列名称不写数值；完成段
-「阈值标定复盘」引用只列名称；新增/删除常数时同步完成段名称列表（校验闸门的常数成对检查据此生效）。
+常数数值只在下表指向的章节维护，改名或移除时同步入口列表和速查引用。
 
 ## 常数定位表（机器校验）
 
@@ -92,9 +73,7 @@ Speculative Generality 本已存在）；再过**契约反查清单**——①�
 - `project-kickoff` 自 **2026-12-06** 起纳入 skills 仓库版本治理（原 `.dsh/skills/.gitignore` 里的
   `project-kickoff` 忽略行已按用户决定移除）。规则正文的每次改动都应有 commit，
   可 `git log -p -- project-kickoff` 回溯。
-- `~/.cc-switch/skills` 与 `D:\Deepseek harness\.dsh\skills` 是**同一批物理文件**（file ID 相同），
-  `~/.zcode/skills` 是指向本目录的 junction——三处看到的是同一内容，**不存在多副本同步问题**，
-  无需 md5 比对（旧规则里的「三副本 md5 复查」据此作废）。
+- 在当前技能 Git 仓库维护。其他入口先检查链接目标，避免按旧路径覆盖不同副本。
 - 仍被忽略的部分（仓库级策略，非本 skill 决定）：`TO-TICKETS.md`、`TECH_DEBT.md`、`DEV_LOG.md`
   （skill 生态治理文档不入库）、`*.bak-*`、`__pycache__/`。这些记录只存本地，**不要当作跨机器事实源**。
 - 结构改动（拆文件、移动章节）前仍建议先复制 `SKILL.md.bak-<YYYYMMDD>`，改完按锚点清单核对无遗漏

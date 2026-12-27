@@ -1,14 +1,8 @@
-# Candidate-Persistence Contract（architecture-report → TECH_DEBT.md）
+# Architecture review follow-up
 
-本文件是 `improve-codebase-architecture` 的候选持久化契约的唯一权威源。SKILL.md 不内联本契约，只在此引用。
+Check existing entries by affected module and problem. Link to prior decisions when relevant. A survey alone creates no repository files.
 
-## Candidates must not leak
-
-The report is a throwaway file in the OS temp dir — once the session ends it is gone, and the next scan will re-suggest the same candidates verbatim, turning into a repeat-suggestion loop. So after the user picks or declines, persist the **unpicked candidates** into the repo's `TECH_DEBT.md` candidate section (source = architecture report, recommendation strength → strength column, status 📝 待立项) so future scans can dedupe against them; dedupe key = `file:line + problem description` — a match appends a re-confirmation note to the existing entry instead of opening a new one.
-
-## Dedupe against past suggestions before scanning
-
-Read the `TECH_DEBT.md` entries whose source is the architecture report. A candidate already suggested before (unpicked, deferred, or adopted-then-reverted — the latter tracked by a rollback note on its entry) is flagged "Nth suggestion" with a pointer to the existing entry instead of being spread out again; one scan presents each candidate once. If an adopted candidate was later reverted (A→B→A′), append the rollback fact to its entry so the next scan does not re-suggest the reverse direction.
+Only record a candidate when authorized by the request or repository rules and supported by current evidence of a concrete impact worth revisiting. Reuse the existing entry, avoid confirmation logs, and leave unselected speculative ideas out of the task pool. A candidate never authorizes implementation.
 
 ---
 

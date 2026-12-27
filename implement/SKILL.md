@@ -4,11 +4,7 @@ description: "Implement a piece of work based on a spec or set of tickets."
 disable-model-invocation: true
 ---
 
-Implement the work described by the user in the spec or tickets.
-
-If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
-
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+Implement only the requested behavior. Resolve references through the existing local plan or tracker. Ask about ambiguities only when they affect the outcome. For a defect, reproduce it first. Use `tdd` at the relevant public boundary.
 
 ## 栈级坑（Resource Guide）
 
@@ -17,14 +13,10 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 ## 交付标准
 
 ### 测试诚实协议
-- **验证记录**：报告实际运行的命令和结果。只有用户要求审计、项目已有证据文件约定或需要跨会话恢复时，
-  才使用固定证据数组格式。
-- **弱化断言 = 洗白失败**：改代码不许改测试断言。如果测试不通过，修代码，不是修断言来骗过门禁。
-- **Flaky 处理**：只重试一次；第二次仍失败则标 `flaky:true` 并记入 progress，不允许静默跳过。
-- **验证级别标定**：每个测试结果标明 `Deterministic / Probabilistic / Manual / Live`。
+报告实际命令和结果。失败须定位或说明，不得靠弱化断言或反复重试换取通过。只在编排、审计或恢复需要时保留单独证据。
 
 ### 四状态报告
-子智能体完成工单时，用以下四种状态之一报告，替代 pass/fail 二元：
+参加波次编排时按以下状态返回。独立任务直接报告结果。
 
 | 状态 | 含义 | 后续动作 |
 |---|---|---|
@@ -37,8 +29,4 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 ## 执行
 
-按改动风险运行类型检查、受影响测试和关键路径。高风险或跨模块改动再运行完整测试。
-
-需要提交时，提交本次相关改动。
-
-Then call the Skill tool with "code-review" to review the work. Commit any fixes on top.
+按仓库要求运行类型检查、受影响测试和关键路径。高风险扩大回归。对照需求、约束和反例自审。需要独立评审时由编排方统一安排，独立执行时按风险调用 code-review。只修复范围内的真实问题并复测。按仓库约定提交本次改动。

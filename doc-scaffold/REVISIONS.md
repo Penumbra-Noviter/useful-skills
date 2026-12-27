@@ -1,5 +1,7 @@
 # Doc Scaffold 修订日志
 
+- 2026-12-28　按用户要求统一文档补缺、门禁安装与回归示例的适用范围，避免模板触发全套安装。
+
 - 2026-12-15 — 超长文档索引化（批次 108 真实需求 + 复用为 skill 步骤）：
   - 新增 Workflow **3.5 超长文档索引化（阈值触发）** + `references/long-doc-rolling.md` + `scripts/long_doc_check.py`（内置诊断脚本，不随项目分发）。
   - 阈值：**日志型**（`DEV_LOG.md` / `CHANGELOG.md`）**>500 行或 >60 KB**；**参考型**（`PROJECT_REFERENCE.md` / `CODE_WIKI.md` / `DOCUMENTATION_STANDARDS.md`）**>2000 行或 >100 KB**（任一命中）；未超阈值不动作。

@@ -1,6 +1,6 @@
 # useful-skills
 
-Claude Code / zcode 的个人技能库：**68 个可执行 skill（本仓库）+ 9 个插件族条目**，覆盖从立项、编码、质量到情报、内容生产、UI 设计、设备自动化的完整工程流。每个 skill 是一个自包含目录（`SKILL.md` + 可选 `references/` / `scripts/` / `examples/`），按触发词被模型自动调用或由用户显式 `/` 唤起。
+个人技能库。各技能以 `SKILL.md` 描述适用条件，按需引用 `references/`、`scripts/` 和 `examples/`。
 
 ## 快速开始
 
@@ -10,13 +10,13 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 # zcode 环境的实际指向：D:\Deepseek harness\.dsh\skills
 ```
 
-> **克隆可用 65 个**：68 个 skill 中 3 个经 `.gitignore` 有意排除、不随 git 分发——`universal-exam-cram-coach`（§27，.cc-switch 机器特定镜像）、`dao-skill`（§26，外部实装，上游 [gnipbao/dao-skill](https://github.com/gnipbao/dao-skill) 自带 .git）与 `reverse-engineer-anything`（§28，由 `rea setup` 自管安装，版本随 npm 上游）。**`project-kickoff`（§12）自 2026-12-06 起已纳入版本治理**，随 git 分发。补齐方式见 `PROVENANCE.md` 对应条目。
+> `project-kickoff` 随仓库分发。外部安装项见 `PROVENANCE.md` 的入库范围。
 
 不知道怎么用哪个技能时，直接问 **`/ask-matt`** ——它是全库的动态路由器（`disable-model-invocation`，用户手动触发），按「要做的事」路由到正确 skill 或流程。
 
 ## 生态总览（9 域）
 
-本仓库 68 个 skill 按功能分成 9 个域（其中 4 个经 `.gitignore` 有意排除、不随 git 分发，见「快速开始」与 `PROVENANCE.md` 入库范围注记）；另有 9 个插件族条目（`documents:docx` / `pdf:pdf` / `presentations:pptx` / `spreadsheets:xlsx`、`android-emulator:android-dev`、`browser-use` 两件套、`computer-use`、`plugin-creator`）随宿主环境提供，不在此仓库。
+下表按用途分组，插件能力以当前宿主实际提供的工具为准。
 
 ### 域 0 · Skill 生态自治
 
@@ -39,24 +39,24 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 | `grill-with-docs` | 同 grill-me，顺带产出 ADR 与术语表 |
 | `loop-me` | 关于工作流 spec 的访谈（限定工作区内） |
 | `to-questionnaire` | 自己答不完的决策 → 转成给别人的问卷 |
-| `to-spec` | 把对话合成 spec 发布到 issue tracker |
+| `to-spec` | 按请求整理规格，发布需授权 |
 | `to-tickets` | 把计划/spec 拆成带阻塞边的工单 |
 | `wayfinder` | 超大工程 → 画成决策 tickets 地图逐个攻破 |
-| `project-kickoff` | 一句话工程目标 → 走完整开发流水线（共识→spec→并行实现→评审→收尾） |
-| `doc-scaffold` | 搭标准文档骨架（AGENTS/TO-TICKETS/DEV_LOG + pre-commit 门禁） |
+| `project-kickoff` | 一句话工程目标 → 按风险选择共识、spec、实现、评审和收尾阶段 |
+| `doc-scaffold` | 按需补全文档骨架和已有文档检查，不自动升档 |
 
 ### 域 2 · 编码实施
 
 | Skill | 用途 |
 |---|---|
-| `implement` | 按 spec/tickets 实现：TDD 垂直切片 + 类型检查 + 全量测试 + 自审 |
-| `implement-spec` | 整个 spec 一次实现：任务图 + implementer 子智能体并行 + 单集成分支 |
+| `implement` | 按 spec/tickets 实现：按风险选择测试、类型检查、证伪和自审 |
+| `implement-spec` | 按依赖实现整份规格，独立任务可隔离并行 |
 | `pr` | PR 正文模板：最小可视摘要 + 前后证据 + 单向/双向门 |
 | `tdd` | 测试驱动开发（red-green-refactor） |
 | `prototype` | 一次性原型回答设计问题，答完即弃 |
 | `setup-pre-commit` | Husky pre-commit：格式化 + 类型检查 + 测试 |
 | `setup-ts-deep-modules` | 给 TS 仓库接线 dependency-cruiser 深模块约束 |
-| `setup-matt-pocock-skills` | 首次使用工程类 skill 前初始化仓库（issue tracker、triage 词汇表） |
+| `setup-matt-pocock-skills` | 按需配置追踪器、标签或文档布局 |
 | `migrate-to-shoehorn` | 测试里 `as` 断言迁移到 @total-typescript/shoehorn |
 | `scaffold-exercises` | 生成练习目录结构（章节/问题/解答/讲解） |
 
@@ -66,9 +66,9 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 |---|---|
 | `codebase-design` | 深模块设计：接口切分、seam 位置、可测试可导航 |
 | `domain-modeling` | 构建/打磨领域模型（CONTEXT.md / ADR） |
-| `improve-codebase-architecture` | 扫描代码库找深化机会 → HTML 报告 → grill（语言无关，Python 亦适用） |
+| `improve-codebase-architecture` | 调查实际架构问题，按需提供可视报告 |
 | `simplify-codebase` | 基于证据的简化审计：删死代码、去重、拆冗余抽象 |
-| `code-review` | 定点 diff 多轴评审（Standards + Spec 并行，Falsify 按需第三轴；kickoff 期末审核语境为四轴，含 Architecture 模块结构评估） |
+| `code-review` | 按风险审核 diff，支持单轴复核 |
 | `diagnosing-bugs` | 疑难 bug / 性能回归诊断闭环 |
 | `retro` | 会话回顾 → 环境改进候选（导航/自动检查/编码标准/工具经济） |
 | `resolving-merge-conflicts` | 解决进行中的 git merge/rebase 冲突 |
@@ -134,13 +134,13 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 
 仓库内有几层编排结构，理解它们能更快找到正确入口：
 
-- **`ask-matt`（全库路由器）**：`disable-model-invocation`，用户手动触发；主流程 `grill-with-docs → to-spec → to-tickets → implement → code-review`，on-ramp 走 `triage` / `diagnosing-bugs` / `wayfinder`。
+- **`ask-matt`** 根据需求推荐下一步，技能可单独使用。
 - **dao 三件套（skill 领域元编排）**：`dao-skill`（元设计器/生命周期管理）→ 路由到 `skill-authoring`（创作层）与 `cangjie-skill`（长内容蒸馏）。
-- **`project-kickoff`（工程全流程总编排）**：一句目标 → Grilling 共识 → spec/tickets → 串并行分发多个 Implement 子智能体（worktree 隔离）→ 测试诚实协议 → code-review 审核 → Neat 收尾。
+- **`project-kickoff`** 仅在明确点名时编排必要阶段，支持续接。
 - **`fetchflow`（采集+逆向薄编排）**：按意图路由到 crawl（crawl4ai）/ reverse（`reverse-flow`）/ chain 组合，Step 0 授权预检。
 - **`finesse-ui`（UI 域路由入口）**：按 register 路由到 `zine-ui` / `diagram-design`，共享 craft floor + anti-cheap 黑名单 + a11y 门。
 - **`writing`（域内薄路由）**：核对产物文件判阶段 → 路由 `writing-fragments`（explore）与 `writing-shape` / `writing-beats`（二选一的 exploit），成文后 `writing-humanizer` 润色。
-- **原语 → 包装**：`grilling`（原语）→ `grill-me` / `grill-with-docs`；`code-review` / `wayfinder` / `research` 内部以子智能体分派。
+- **访谈** 由 `grilling` 支持 `grill-me` 和 `grill-with-docs`。
 
 ## 来源与许可
 
@@ -157,6 +157,5 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 
 ## 维护约定
 
-- 新增/改版 skill 后同步 `PROVENANCE.md`（来源登记）与 `ask-matt`（路由）。
-- 全库功能图谱（反向检索表）见 [`SKILL_MAP.md`](SKILL_MAP.md)，生态分工与编排层级记录见 [`skill-ecosystem.md`](skill-ecosystem.md)，两者随仓库版本化，skill 增删改时一并更新。
+- 仅在名称、用途或来源变化时更新相应的路由、[功能图谱](SKILL_MAP.md)、[生态分工](skill-ecosystem.md) 或来源登记。内部措辞调整不要求重写导航。
 - **pre-commit 门禁**（`.githooks/pre-commit`，自仓库内共享）：新增/删除/变更 skill 时，强制 `ask-matt` 全库路由与 `README` skill map 同步——新增 skill 未登记、删除 skill 未清残、或 commit 后的库事实与两份地图漂移，提交被拦截。启用方式：`git config core.hooksPath .githooks`（一次性，本机生效）。
