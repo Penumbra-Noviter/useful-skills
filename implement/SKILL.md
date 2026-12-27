@@ -17,7 +17,8 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 ## 交付标准
 
 ### 测试诚实协议
-- **证据数组**：每次 PASS 必须附带 `command + exit code + Expected/Actual`，本会话新鲜生成。Confidence is not evidence. Exit code 0 is evidence.
+- **验证记录**：报告实际运行的命令和结果。只有用户要求审计、项目已有证据文件约定或需要跨会话恢复时，
+  才使用固定证据数组格式。
 - **弱化断言 = 洗白失败**：改代码不许改测试断言。如果测试不通过，修代码，不是修断言来骗过门禁。
 - **Flaky 处理**：只重试一次；第二次仍失败则标 `flaky:true` 并记入 progress，不允许静默跳过。
 - **验证级别标定**：每个测试结果标明 `Deterministic / Probabilistic / Manual / Live`。
@@ -36,8 +37,8 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 ## 执行
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+按改动风险运行类型检查、受影响测试和关键路径。高风险或跨模块改动再运行完整测试。
 
-Once done, commit your work to the current branch.
+需要提交时，提交本次相关改动。
 
 Then call the Skill tool with "code-review" to review the work. Commit any fixes on top.

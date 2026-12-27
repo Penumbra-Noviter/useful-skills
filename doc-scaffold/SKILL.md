@@ -1,13 +1,13 @@
 ---
 name: doc-scaffold
-description: 为任意项目按参考范式建立完整的文档结构与机械门禁（pre-commit 检查）。Use when the user asks to 建立/补全文档体系、按某目录的文档范式建项目文档、安装文档机制检查、生成 DOCUMENTATION_STANDARDS 总表、给项目挂 pre-commit 文档门禁，或说「参考 X 的文档范式给 Y 建文档结构」「这个项目要按规范建核心文档」。目标：把「标准档四件套（AGENTS/PROJECT_REFERENCE/TO-TICKETS/DEV_LOG）+ 可选完整档 CODE_WIKI + 文档规范总表 + 三道机械检查（pool_cleanup/doc_sync/doc_standards）」装进指定项目目录，全部经机械验证。
+description: 按需建立或补全文档结构。Use when the user明确要求建立文档体系、补建缺失的权威文档或安装已有文档检查。先补缺，再决定是否需要机械门禁。不要把完整档模板或检查脚本自动装进已有项目。
 ---
 
 # Doc Scaffold — 文档体系脚手架
 
 ## Overview
 
-给定**目标项目目录**，参考**范式目录**（或 skill 内置模板），判定档位（标准档/完整档），补建核心文档（含 `DOCUMENTATION_STANDARDS.md` 文档规范总表），分发三道 pre-commit 机械检查脚本并挂载安装，最终全部检查跑绿。只建文档与机制，不碰业务代码。
+给定**目标项目目录**，按实际缺口补建必要文档。只有用户明确要求或已有项目机制需要时才安装检查脚本。只建文档与机制，不碰业务代码。
 
 ## Resource Guide
 
@@ -35,9 +35,9 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 
 ### 3. 补建核心文档（只补缺、不重写已有）
 
-- **标准档四件套**：`AGENTS.md`（行为规矩 + 文档分工表 + 怎么跑起来）、`PROJECT_REFERENCE.md`（项目介绍/技术栈/目录约定/当前状态）、`TO-TICKETS.md`（唯一任务池，活跃表 + 已完成归档）、`DEV_LOG.md`（已做记录）。已存在的核对职责声明与滚动约定，缺失才补。
+- **必要文档**：按用户的交付目的补充 `AGENTS.md`、`PROJECT_REFERENCE.md`、`TO-TICKETS.md` 或 `DEV_LOG.md`。已有文档只核对职责，缺失才补，不为满足模板强制凑齐四件套。
 - **完整档追加**：`CODE_WIKI.md`（技术细节单一权威源，含四类机械标记占位）+ 在 `AGENTS.md` 分工表登记 CODE_WIKI 行。**§3 文件树必须引用全部分发的 `scripts/*.py`**——doc_sync 的 files 双向覆盖要求「仓库全部 .py 必须被文档引用」，漏引分发的检查脚本会导致刚建好的完整档 `doc_sync --check` 立即报漂移；生成 CODE_WIKI 时把三道脚本的引用一并写入。
-- **文档规范总表必建**：`DOCUMENTATION_STANDARDS.md`——复制 `references/standards-template.md`，按目标项目实际文档改写①登记表（每行一个核心文档 + 角色 + 单一事实来源）、②格式约定、④门禁表（引用实际分发的脚本）。**总表建立后，doc_standards_check 检查立即生效：登记表必须覆盖仓库根目录全部 `.md`，门禁表引用的脚本必须存在，pre-commit.sh 必须调用三脚本。**
+- **文档规范总表按需建立**：项目已经有文档治理机制，或用户明确需要单一事实来源登记时才建立 `DOCUMENTATION_STANDARDS.md` 和对应检查。
 - 其他按实际需要：`TECH_DEBT.md`（技术债候选池）、`CONTEXT.md`（领域词汇）、`KNOWLEDGE_BASE.md`（知识库登记点）、`README.md`/`MANUAL.md`（用户视角）——目标项目存在对应需求才建，不强求。
 
 ### 3.5 超长文档索引化（阈值触发）
@@ -55,7 +55,7 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - 复制 `pre-commit.sh.template` → `scripts/pre-commit.sh`、`install-hooks.bat.template` → `scripts/install-hooks.bat`（去掉 `.template`）。
 - 运行 `install-hooks.bat`（或手动 `cp scripts/pre-commit.sh .git/hooks/pre-commit`）安装钩子。
 
-### 4.5 存量项目改造（目标已有文档/钩子时必做，接口不一致是常态）
+### 4.5 存量项目改造（已有机制且本次需要修改时）
 
 `doc_standards_check.py` 读的是 `scripts/pre-commit.sh`；存量项目常把钩子体内联在 `install-hooks.sh` 的 heredoc 里，只在 `.git/hooks/` 生效而源码树中不可见。此时第三道要么无处可挂、要么装了也验不到。逐项探测并改造：
 
@@ -67,15 +67,15 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 | 已有 `DOCUMENTATION_STANDARDS.md` | 只核对登记表覆盖与门禁表引用，不重写 |
 | 根目录 `.md` 多于登记表 | 逐条补登（角色 + 单一事实来源），这是 doc_standards_check 会立即报红的项 |
 
-**顺序约束**：先 4.5 再 4——`doc_standards_check` 一旦分发就立即生效，接口没对齐时它会红在「缺少 scripts/pre-commit.sh」，而不是红在真正的文档问题上。
+**顺序约束**：先核对现有接口，再决定是否分发或修改检查。不要为了安装检查而先改造项目。
 
 ### 5. 机械验证（完成门）
 
 - 跑 `python scripts/pool_cleanup_check.py --check`、`python scripts/doc_standards_check.py --check`、`python scripts/doc_sync.py --check`（完整档）三检查全绿。
-- **反向验证（必做，不以全绿为完成）**：每道门禁各做一次 falsify——构造一个它应当拦下的违规，确认它变红（`EXIT=1`），再逐字节还原并确认恢复绿。三检查全绿只证明「现在没问题」，不证明「将来有问题会红」；未做 falsify 的门禁不能记作已验证。
+- **反向验证（按需）**：新建或修改门禁时，构造一个它应当拦下的违规，确认它变红，再还原。只使用已有门禁时不重复演练。
   - 最短三例：新增一个未登记的根级 `.md`（doc_standards 应红）；从 `pre-commit.sh` 删掉某道调用语句（doc_standards 应红——**保留头部注释仍然必须是红的**，否则该检查是子串匹配的绿而漏）；活跃表插一行 `✅`（pool_cleanup 应红）。
 - 跑 `sh .git/hooks/pre-commit` 实测 EXIT=0。
-- 目标项目有 pytest 的：全量测试 + 覆盖率门槛确认。
+- 目标项目有测试时，运行与脚手架改动相关的测试。业务全量测试和覆盖率按项目既有约定执行。
 
 ### 6. 输出报告
 
@@ -123,7 +123,7 @@ description: 为任意项目按参考范式建立完整的文档结构与机械�
 - 目标项目三检查全绿（标准档为两道 + 总表检查），`pre-commit` 实测 EXIT=0。
 - 登记表与仓库根 `.md` 双向覆盖通过（doc_standards_check 反向覆盖：新增根级 `.md` 必须登记，防漏）。
 - 门禁表引用的脚本全部真实存在（标准档引用 `doc_sync.py` 时豁免其存在性）；pre-commit.sh 调用全部已分发脚本。
-- 有 pytest 的项目全量测试通过且覆盖率达标（≥90%）。
+- 有测试的项目运行与文档脚手架改动相关的测试。文档维护不强制业务全量测试或覆盖率门槛。
 - 超过索引化阈值的日志型文档已索引化（`python <skill>/scripts/long_doc_check.py --root <target>` 无 OVER）；参考型超硬上限已列为分卷候选；未超阈值的不动作。
 - 报告如实列出差距、改动、验证与未做动作，不夸大完成度。
 

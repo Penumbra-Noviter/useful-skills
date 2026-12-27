@@ -20,7 +20,8 @@ Work from whatever is already in the conversation context. If the user passes a 
 
 If you have not already explored the codebase, do so to understand the current state of the code. Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching.
 
-Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
+Reuse the current structure first. Propose prefactoring only when the requested change is blocked by a concrete
+structural problem.
 
 ### 3. Draft vertical slices
 
@@ -30,8 +31,9 @@ Break the work into **tracer bullet** tickets.
 
 - Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
-- Each slice is sized to fit in a single fresh context window, and each slice is one self-contained change / single responsibility — default target ≤ ~500 changed lines; hard caps (split above these into the smallest coherent stage, blocked in sequence): ≤1000 changed lines (≤600 for complex logic, mechanical changes may be larger), single-digit source files (tests included), ≤8 acceptance criteria, ≤3 new seams; tests ship in the same ticket
-- Any prefactoring should be done first
+- Each slice is understandable, self-contained, and verifiable. Split only when size, ownership, risk, or dependency
+  would make review or execution unreliable. Do not split solely to meet a line-count target.
+- Tests ship with the behavior they protect when practical.
 
 </vertical-slice-rules>
 

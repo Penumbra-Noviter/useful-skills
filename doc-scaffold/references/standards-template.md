@@ -48,7 +48,7 @@
 
 ## 三、测试规范（Testing Standards）
 
-- `pytest` + `pytest-cov`，覆盖率门槛 ≥ 90%（机械门控，`pytest.ini` 固化为 `--cov-fail-under=90`；当前全量 2065 项 / 98.20%）
+- 项目已有测试时，按改动风险运行相关测试。覆盖率只有在项目已采用或用户明确要求时登记为门槛。
 - 每个 bug fix 先加复现测试再修；验证默认取向是**证伪**（先测失败路径，再测 happy path）
 - 全量测试基线数字以 DEV_LOG 最新会话与 CODE_WIKI `tests_total` 标记为准（引用而非复制）
 

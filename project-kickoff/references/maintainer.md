@@ -49,8 +49,8 @@ Speculative Generality 本已存在）；再过**契约反查清单**——①�
 `D:\Deepseek harness\.dsh\skills` 的 junction，同一物理文件，无需三副本比对）→ 跨文件引用逐条核对
 （脚本已覆盖 `references/<file>.md §<节>` 形式）→ 修订日志补一行。
 
-**常数数值单源**：skill 内常数（并行上限/重启阈值/重开上限/预算上限/连续阻断上限/修订上限/
-修复轮次上限/收敛判定阈值/spike 空返回上限/research 预算上限/切票粒度上限/零命中复核阈值）数值只
+**常数数值单源**：skill 内常数（并行上限/重启阈值/重开上限/连续阻断上限/修订上限/
+修复轮次上限/收敛判定阈值/spike 空返回上限/research 预算上限）数值只
 存在于各自定义处（`references/` 对应节），`SKILL.md` 与 `QUICKREF.md` 只列名称不写数值；完成段
 「阈值标定复盘」引用只列名称；新增/删除常数时同步完成段名称列表（校验闸门的常数成对检查据此生效）。
 
@@ -65,16 +65,12 @@ Speculative Generality 本已存在）；再过**契约反查清单**——①�
 | 并行上限 | references/wave-execution.md §适量控制 |
 | 重启阈值 | references/wave-execution.md §串并行判定 |
 | 重开上限 | references/wave-execution.md §完成通知与重开 |
-| 预算上限 | references/preflight.md §知识库预检 |
 | 连续阻断上限 | references/wave-execution.md §3. 依赖分析与分发计划 |
 | 修订上限 | references/plan-tickets.md §2.3 plan-tickets 出口机械预检 |
 | 修复轮次上限 | references/review-and-build.md §5. code-review 审核子智能体 |
 | 收敛判定阈值 | references/review-and-build.md §5. code-review 审核子智能体 |
 | spike 空返回上限 | references/plan-tickets.md §2.1 技术风险分流（spike + research） |
 | research 预算上限 | references/plan-tickets.md §2.1 技术风险分流（spike + research） |
-| 切票粒度上限 | references/plan-tickets.md §2. plan-tickets 子智能体 |
-| 文档单体膨胀阈值 | references/closeout.md §收尾清单 |
-| 零命中复核阈值 | references/closeout.md §阈值标定复盘（轻量，批次后置） |
 
 ## 校验闸门行为（validate_skills.py）
 

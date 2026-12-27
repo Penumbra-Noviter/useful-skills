@@ -13,20 +13,18 @@
 │   有共识=跳 Grilling / 有 spec+工单=跳 Grilling+plan-tickets / 有编排文件=按 STATUS 恢复
 ├─ 产品效果不确定 或 实现路径整体雾厚?
 │  ├─ 轻雾（1-2 个开放问题）→ 分支 B 步骤 1，Grilling 消解（需看实物先调一次 Prototype）
-│  └─ 浓雾（决策多/规模大/路径不可见）→ 分支 A Wayfinder（map 经门禁 A 确认）
+│  └─ 浓雾（决策多/规模大/路径不可见）→ 分支 A Wayfinder（map 经必要的设计确认）
 │     └─ no-fog 早退 → 门禁 A 视为通过，回分支 B 步骤 0
 └─ 效果确定 → 分支 B 主线（预检 → Grilling → plan-tickets → 2.1 风险分流 →
    2.2 规模复判 → 2.3 出口预检 → 3 分发 → 4 波次 → 4.5 冒烟 → 5 四轴 → 5.5 构建 → 6 Neat）
 ```
 
-## 2. 三处无条件确认（任何确认档都不豁免）
+## 2. 需要确认的事项
 
 **Grilling 共识 / Neat 删除清单 / 最终交付认可**。
 阻断性问题修复、删除清场、最终交付始终需要用户确认。
 
-- 谨慎档（默认）：每阶段门禁都等确认；
-- 快速档：预检 + plan-tickets + 分发计划合并为**一次开工确认**，之后每波照常；
-- 全自动档：仅保留上三处确认，其余阶段仅汇报不等待。
+- 按用户偏好决定阶段间是否等待。实质设计取舍、不可逆操作、阻断问题裁决和最终交付需要确认。
 
 ## 3. 路由输入五维
 
@@ -49,9 +47,9 @@
 
 | 阶段 | 通过标准 | 溢出动作 |
 |---|---|---|
-| 预检 | 知识库预检 + preflight + 技术债预检（TECH_DEBT.md 候选区，不自动认领）+ 先搜开源预检（查已知轮子清单→复用候选入 Grilling；轻量模式豁免）+ 交付形态确认 + **门禁守卫位置与依赖健康记录（本地 hook = 软门禁）** | worktree 不可用→串行；无测试框架→补骨架或确认验收方式 |
+| 预检 | 核对相关代码、规则、依赖和验证范围。知识库、开源检索和文档脚手架按需要使用 | 风险不明时先做最小验证 |
 | Grilling | frontier 为空 + 用户确认共识（含现成方案判定：吸收/参考/自建三分） | 未达→继续提问 |
-| plan-tickets | 出口五检（引用文件真实存在 / 依赖无环 / 修订次数未超上限 / 粒度预检=切票粒度上限 / 评审可行性=超默认目标须一句话说明为何不可拆，全档执行）+ 用户批准 | 3 次不过→升级回 Grilling 重决策 |
+| plan-tickets | 核对引用文件、依赖和必要的拆分理由 + 用户批准（需要时） | 发现前提错误→回 Grilling 重决策 |
 | 分发计划 | 用户批准波次方案 + spike/research 结论折回 | — |
 | implement 每波 | 波内测试全绿 + 三档文件范围核验 + 完成门 STATUS + 增量审核无阻断 + 用户确认 | 回退/重派/仲裁/升级 |
 | 4.5 冒烟 | 关键路径实际运行输出符合预期 | 定位归属工单修复重跑；无法定位→人工裁决 |
@@ -83,15 +81,11 @@
 - 链中重启阈值 → `references/wave-execution.md` §串并行判定
 - 重开上限 → `references/wave-execution.md` §完成通知与重开
 - 连续阻断上限 → `references/wave-execution.md` §3（check-complete.py 内置）
-- 预检注入预算上限 → `references/preflight.md` §知识库预检
 - 修订上限 → `references/plan-tickets.md` §2.3
 - 修复轮次上限 → `references/review-and-build.md` §5
 - 收敛判定阈值 → `references/review-and-build.md` §5
 - spike 空返回上限 → `references/plan-tickets.md` §2.1 d
 - research 预算上限 → `references/plan-tickets.md` §2.1 a
-- 切票粒度上限 → `references/plan-tickets.md` §2
-- 文档单体膨胀阈值 → `references/closeout.md` §收尾清单
-- 零命中复核阈值 → `references/closeout.md` §阈值标定复盘
 
 ## 8. 并行安全铁律（任一不满足 → 降级串行）
 
@@ -103,8 +97,7 @@
 ## 9. EASY TO MISS（易漏点）
 
 - 波末冒烟 ≠ 全量：全量测试在期末 code-review 前（步骤 5）才执行，波间只跑受影响模块 + 冒烟。
-- 覆盖率：本工单 = 文件范围口径（`--cov=<文件>`）；全局 ≥ 90% 是**预警指标不是阻断门禁**——
-  未达标需解释 + 关键函数极端突变抽查。
+- 覆盖率按项目设施和改动风险使用，不设通用百分比门槛。高风险路径做针对性证伪。
 - 验证后必须停服务：Windows 下 `.venv` 是 shim 双层进程，`kill $!` 可能只杀一层——
   用 `taskkill //F //T //PID <pid>` 按 PID 树杀，杀后 `netstat -ano` 复核端口释放。
 - 声称核对：「已确认/已同意/测试通过」类断言 → 查证据文件与 progress 记录，回忆不做依据。

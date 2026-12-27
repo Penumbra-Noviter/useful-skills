@@ -59,7 +59,9 @@ See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram pattern
 
 Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
 
-**Candidates must not leak.** Persist the unpicked candidates to the repo's `TECH_DEBT.md` candidate section per the candidate-persistence contract — see `references/candidate-persistence.md` (source = architecture report, recommendation strength → strength column, status 📝 待立项; dedupe key = `file:line + problem description`, a match appends a re-confirmation note to the existing entry instead of opening a new one).
+Persist an unpicked candidate only when it has evidence of current maintenance cost, a concrete impact, and a
+reasonable future owner. Otherwise report it as a discarded suggestion and let it disappear with the review.
+When persistence is justified, use the repo's `TECH_DEBT.md` candidate section and deduplicate by file and problem.
 
 ### 3. Grilling loop
 
