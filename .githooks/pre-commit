@@ -26,7 +26,7 @@ ask_matt="$(git show :ask-matt/SKILL.md 2>/dev/null || true)"
 readme="$(git show :README.md 2>/dev/null || true)"
 
 # ---- 1. 全量覆盖 ----
-# 只校验顶层 skill（<slug>/SKILL.md）；嵌套 bundle（如 pstack-codex/skills/*）不单独登记。
+# 只校验顶层 skill（<slug>/SKILL.md）；嵌套 bundle 不单独登记。
 slugs="$(git ls-files '*/SKILL.md' | awk -F/ 'NF==2 {print $1}' | sort -u)"
 missing_am=0
 missing_rd=0
