@@ -14,9 +14,9 @@ Before stating what a skill does or recommending a step be skipped, read that sk
 
 Recommend the smallest step that satisfies the request. Stop once the user has the answer or deliverable.
 
-For software work, use **`/engineering`** as the model-routable domain entry. It reads the smallest matching planning, implementation, verification, or closeout skill before acting.
+For software work, use **`/engineering`** as the model-routable domain entry. It checks minimal read-only signals, recommends the exact matching skill to invoke explicitly with a one-line contrast, and stops until invoked or confirmed.
 
-For research and external evidence work, use **`/research-flow`** unless a URL or platform name activates the mandatory **`/agent-reach`** route.
+For research and external evidence work, use **`/research-flow`** (recommends the exact skill and stops) unless a URL or platform name activates the mandatory **`/agent-reach`** route.
 
 - Use **`/implement`** for a clear change. Use **`/tdd`** to reproduce bugs and verify behavior. Request **`/code-review`** for independent review when the risks or user warrant it.
 - Use **`/grill-with-docs`** when decisions need discussion and documentation. Use **`/prototype`** for a specific feasibility question.
@@ -96,9 +96,9 @@ Beyond the engineering flow. Ask here when the work isn't shipping application c
 
 ### Content & design
 
-- **`/writing`**: the orchestration entry for long-form writing. It checks which piece already exists and routes to the right stage: `/writing-fragments` (explore, mine raw material), `/writing-shape` (exploit, linear paragraphs), `/writing-beats` (exploit, narrative beats). Long article/essay/story → start here.
+- **`/writing`**: the orchestration entry for long-form writing. It inspects existing artifacts, recommends the exact stage skill to invoke explicitly (`/writing-fragments`, `/writing-shape`, `/writing-beats`, or post-draft `/writing-humanizer`) with paths and a one-line contrast, and stops until invoked or confirmed.
 - **`/writing-humanizer`**: the polish stage after the writing three-piece — strip the AI fingerprint from finished prose (去 AI 味): rewrite stiff passages to read human. Two entries: default one-pass rewrite; when the user asks for detection/metrics/a report it runs the gated flow (script detection → semantic judgment → before-report → confirmed minimal edits → retest diff). It only does post-draft humanizing; explore/exploit stay with the three-piece.
-- **`/finesse-ui`**: high-craft web interfaces — brand surfaces, product UI, workflow UI, AI-assistant UI. Anti-slop; routes diagram requests to `/diagram-design`.
+- **`/finesse-ui`**: high-craft web interfaces — brand surfaces, product UI, workflow UI, AI-assistant UI. Anti-slop; when triggered implicitly, recommends `/zine-ui`, `/diagram-design`, or `/finesse-ui <verb>` and stops until invoked or confirmed.
 - **`/zine-ui`**: paper-zine visual language for photo/poetic briefs (拾景纸刊): photo collage, image distillation, abstract memory panels. "把这张照片做成页面" → here.
 - **`/diagram-design`**: 52 diagram types (architecture, flow, sequence, ER, steps, timeline, git graph, swimlane, quadrant, radial, sankey, fishbone, Wardley, service blueprint, architecture delta, exploded, axonometric plan, event modeling, requirement traceability, schedule network…) rendered as inline-SVG HTML, importable from draw.io/Mermaid/Excalidraw/PlantUML.
 - **`/to-ppt`**: presentations — create/edit/replicate/read/export, delivering a PPTD project folder plus a local .pptx (embedded fonts, fade transitions). 做 PPT / 演示文稿 / 汇报 / 课件 / 海报 / infographic → here.
@@ -110,7 +110,7 @@ Beyond the engineering flow. Ask here when the work isn't shipping application c
 
 Use **`/nature`** as the model-routable research-domain entry. It routes to the vendored batch of 25 academic skills plus the shared reference package **`/nature-shared`** (loaded by child skills, never invoked standalone). Generic long-form writing stays with `/writing`, generic diagrams with `/diagram-design`, generic decks with `/to-ppt`.
 
-- **`/nature`**: route a scientific task by artifact and stage, then read the selected `nature-*` skill. Child skills are on-demand to keep the implicit choice surface small.
+- **`/nature`**: recommend the smallest matching `nature-*` skill to invoke explicitly with a one-line contrast and stop until invoked or confirmed. Child skills stay on-demand to keep the implicit choice surface small.
 
 - **Literature & reading**: **`/nature-academic-search`** (multi-source search, DOI/引用核验, strict citation audit), **`/nature-downloader`** (lawful full-text PDF access: library, CARSI, OA), **`/nature-literature-pipeline`** (automated literature discovery → scoring → push → archive), **`/nature-citation`** (Nature/CNS supporting references + ENW/RIS/Zotero), **`/nature-ref-verifier`** (multi-source reference verification), **`/nature-reader`** (bilingual source-anchored full-text reader), **`/nature-paper-card`** (01–16 Paper Card), **`/nature-paper-xray`** (reconstruct the authors' actual reasoning), **`/nature-paper-trans`** (page-image Chinese PDF translation).
 - **Writing & submission**: **`/nature-writing`** (draft/restructure manuscript sections and first-submission materials), **`/nature-polishing`** (academic polish/translate/tighten), **`/nature-proposal-writer`** (proposal-first 开题/研究方案/申请书; frontmatter compatibility name `researchwrite`), **`/nature-social-science`** (social-science topic/argument workbench), **`/nature-rockmech`** (rock-mechanics/mining journal overlay; not Nature-portfolio), **`/nature-statistics`** (statistical reporting audit), **`/nature-data`** (Data/Code Availability + FAIR), **`/nature-figure`** (submission-grade Python/R figures), **`/nature-gds-figure`** (GDSII → Blender device/process figures), **`/nature-reviewer`** (mock peer review), **`/nature-response`** (rebuttal/cover letter/response package).

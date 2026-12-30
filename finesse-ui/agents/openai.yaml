@@ -1,7 +1,7 @@
 interface:
   display_name: "Finesse UI"
   short_description: "Route high-craft interface and visual briefs"
-  default_prompt: "Use $finesse-ui to select the right UI register. Route photographic briefs to zine-ui and diagram briefs to diagram-design, reading the selected SKILL.md before execution."
+  default_prompt: "Use $finesse-ui to inspect minimal read-only signals, recommend the exact explicit skill or command ($zine-ui, $diagram-design, or $finesse-ui <verb>) with a one-line contrast against the closest alternative, and stop until the user invokes it or asks to execute directly."
 
 policy:
   allow_implicit_invocation: true

@@ -1,7 +1,7 @@
 interface:
   display_name: "Writing"
   short_description: "Route long-form writing through its working stages"
-  default_prompt: "Use $writing as the long-form writing orchestrator. Inspect the existing writing artifacts, then read and execute the smallest matching child skill."
+  default_prompt: "Use $writing to inspect existing writing artifacts, recommend the exact $<slug> to invoke explicitly with paths and a one-line contrast against the closest alternative, and stop until the user invokes it or asks to execute directly."
 
 policy:
   allow_implicit_invocation: true

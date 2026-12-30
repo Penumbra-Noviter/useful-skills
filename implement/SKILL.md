@@ -1,10 +1,10 @@
 ---
 name: implement
-description: "Implement a piece of work based on a spec or set of tickets."
+description: "Implement a single ticket or scoped change from an existing plan or spec."
 disable-model-invocation: true
 ---
 
-Implement only the requested behavior. Resolve references through the existing local plan or tracker. Ask about ambiguities only when they affect the outcome. For a defect, reproduce it first. Use `tdd` at the relevant public boundary.
+Implement only the requested single ticket or scoped change. Resolve references through the existing local plan or tracker. For an entire spec with interdependent tickets, use `implement-spec`. Ask about ambiguities only when they affect the outcome. For a defect, reproduce it first. Use `tdd` at the relevant public boundary.
 
 ## 栈级坑（Resource Guide）
 

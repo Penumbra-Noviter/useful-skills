@@ -49,7 +49,7 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 
 | Skill | 用途 |
 |---|---|
-| `engineering` | 工程域编排入口：按当前阶段路由到规划、实现、验证、评审和收尾 skill，细分 skill 按需读取 |
+| `engineering` | 工程域编排入口：只读判断阶段后推荐应显式调用的细分 skill 与区分理由并停下，确认或点名后按需读取 |
 | `implement` | 按 spec/tickets 实现：按风险选择测试、类型检查、证伪和自审 |
 | `implement-spec` | 按依赖实现整份规格，独立任务可隔离并行 |
 | `pr` | PR 正文模板：最小可视摘要 + 前后证据 + 单向/双向门 |
@@ -97,12 +97,12 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 |---|---|
 | `to-ppt` | 演示文稿创建/编辑/复刻/导出（PPTD 工程 + 本地 .pptx，规划契约 + 原生深度） |
 | `officecli` | Office 文档 CLI：创建/检查/排版/渲染 docx/xlsx/pptx |
-| `writing` | 长篇写作编排入口 → 路由三件套正确阶段 |
-| `writing-fragments` | 由 `writing` 按需读取，挖原始素材碎片 |
-| `writing-shape` | 由 `writing` 按需读取，把素材线性排成文章 |
-| `writing-beats` | 由 `writing` 按需读取，把素材排成节拍旅程 |
-| `writing-humanizer` | 由 `writing` 在成文后按需读取，执行去 AI 味润色 |
-| `diagram-design` | 由 `finesse-ui` 按需读取，输出 54 种示意图的内联 SVG HTML |
+| `writing` | 长篇写作编排入口：查产物文件判阶段后推荐应显式调用的子 skill 与路径并停下 |
+| `writing-fragments` | 由 `writing` 推荐或确认后按需读取，挖原始素材碎片 |
+| `writing-shape` | 由 `writing` 推荐或确认后按需读取，把素材线性排成文章 |
+| `writing-beats` | 由 `writing` 推荐或确认后按需读取，把素材排成节拍旅程 |
+| `writing-humanizer` | 由 `writing` 在成文后推荐或确认后按需读取，执行去 AI 味润色 |
+| `diagram-design` | 由 `finesse-ui` 推荐或确认后按需读取，输出 54 种示意图的内联 SVG HTML |
 | `obsidian-vault` | Obsidian 笔记搜索/创建/整理（wikilink + 索引） |
 
 ### 域 6 · UI 设计
@@ -110,7 +110,7 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 | Skill | 用途 |
 |---|---|
 | `finesse-ui` | 高质量 web 界面（品牌/产品/工作流/AI 助手），防廉价感 |
-| `zine-ui` | 由 `finesse-ui` 按需读取，处理照片/诗意类 brief 的纸面材料语言 |
+| `zine-ui` | 由 `finesse-ui` 推荐或确认后按需读取，处理照片/诗意类 brief 的纸面材料语言 |
 
 ### 域 7 · 设备与环境自动化
 
@@ -172,11 +172,11 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 - **`ask-matt`** 根据需求推荐下一步，技能可单独使用。
 - **dao 三件套（skill 领域元编排）**：`dao-skill`（元设计器/生命周期管理）→ 路由到 `skill-authoring`（创作层）与 `cangjie-skill`（长内容蒸馏）。
 - **`project-kickoff`** 仅在明确点名时编排必要阶段，支持续接。
-- **`engineering`** 是工程域的模型可调用编排入口：它先判断阶段，再读取对应细分 skill。工程细分 skill 不再全部进入模型的隐式选择面。
-- **`research-flow`** 是调研域的模型可调用编排入口：先判断证据目标，再按需读取 `research`、`fetchflow`、`reverse-flow` 或 `museon-cli`。URL 和平台名继续遵循 `agent-reach` 的强制入口规则。
+- **`engineering`** 是工程域的模型可调用编排入口：它先做最小只读判断，推荐应显式调用的细分 skill 与区分理由并停下等待用户调用或确认；确认或点名后再读取对应 `SKILL.md`。工程细分 skill 不再全部进入模型的隐式选择面。
+- **`research-flow`** 是调研域的模型可调用编排入口：先判断证据目标，再推荐应显式调用的 `agent-reach`、`research`、`fetchflow`、`reverse-flow` 或 `museon-cli` 并停下等待调用或确认。URL 和平台名继续优先推荐 `agent-reach`。
 - **`fetchflow`（采集+逆向薄编排）**：按意图路由到 crawl（crawl4ai）/ reverse（`reverse-flow`）/ chain 组合，Step 0 授权预检。
-- **`finesse-ui`（UI 域路由入口）**：按 register 路由到 `zine-ui` / `diagram-design`，共享 craft floor + anti-cheap 黑名单 + a11y 门。
-- **`writing`（域内薄路由）**：核对产物文件判阶段 → 路由 `writing-fragments`（explore）与 `writing-shape` / `writing-beats`（二选一的 exploit），成文后 `writing-humanizer` 润色。
+- **`finesse-ui`（UI 域路由入口）**：隐式触发时默认推荐 `/zine-ui`、`/diagram-design` 或 `/finesse-ui <verb>` 并停下；显式调用或确认后执行，共享 craft floor + anti-cheap 黑名单 + a11y 门。
+- **`writing`（域内薄路由）**：核对产物文件判阶段 → 推荐 `writing-fragments`（explore）与 `writing-shape` / `writing-beats`（二选一的 exploit）或成文后 `writing-humanizer` 并停下；显式调用或确认后执行。
 - **访谈** 由 `grilling` 支持 `grill-me` 和 `grill-with-docs`。
 
 ## 来源与许可

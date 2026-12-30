@@ -11,12 +11,12 @@
 
 | 层 | 作用 | 调用策略 |
 |---|---|---|
-| 域编排入口 | 接住一类任务，判断阶段并选择执行器 | 保持模型可调用，描述只写触发面和边界 |
-| 细分执行器 | 完成一个阶段或一种产物 | 由入口按需读取，只有存在独立高信号触发时才保留模型调用 |
+| 域编排入口 | 接住一类任务，做最小只读判断并推荐应显式调用的 `/skill` 与区分理由，等待用户调用或确认执行 | 保持模型可调用，描述只写触发面、推荐行为和边界 |
+| 细分执行器 | 完成一个阶段或一种产物 | 默认由域入口推荐后由用户显式调用；仅当用户点名或回复「直接执行」时按需读取，只有存在独立高信号触发时才保留模型调用 |
 | 交叉底层能力 | 供多个入口复用的术语、诊断和安全检查 | 保持模型可调用，避免复制到各入口 |
 | 资源与外部插件 | 参考资料、脚本、插件族或宿主能力 | 不进入顶层自动路由列表 |
 
-`disable-model-invocation: true` 只用于已有明确入口的细分执行器。编排入口选中它以后，必须读取对应 `SKILL.md`，不能依赖它出现在隐式调用列表中。这样才能实现渐进式披露，同时保留用户直接点名执行器的能力。
+`disable-model-invocation: true` 只用于已有明确入口的细分执行器。默认由域入口推荐 `/slug` 并停下，由用户显式调用；用户点名或明确回复「直接执行」时再读取对应 `SKILL.md`，不依赖它出现在隐式调用列表中。这样既保留渐进式披露和较低常驻成本，也让用户清楚知道每个任务对应哪个 skill。
 
 ## 一、dao 三件套（skill 领域的元编排，2026-08-27）
 
@@ -87,13 +87,13 @@ dao-skill（元设计器/生命周期管理层）
 - 仅在用户明确点名时启用，从已有进度续接。阶段选择、隔离与验证见 [技能入口](project-kickoff/SKILL.md)。
 
 **engineering（工程域编排入口）**
-- 定位：接住软件开发任务，按当前阶段路由到规划、实现、测试、评审、冲突处理和收尾执行器。
-- 调用策略：模型可调用。`code-review`、`doc-scaffold`、`git-guardrails-claude-code`、`migrate-to-shoehorn`、`pr`、`prototype`、`resolving-merge-conflicts`、`scaffold-exercises`、`tdd` 作为细分执行器按需读取，减少常驻选择面。
+- 定位：接住软件开发任务，按当前阶段推荐应显式调用的规划、实现、测试、评审、冲突处理和收尾执行器，并附相邻边界区分后停下等待用户调用或确认。
+- 调用策略：模型可调用。`code-review`、`doc-scaffold`、`git-guardrails-claude-code`、`implement`、`implement-spec`、`migrate-to-shoehorn`、`pr`、`prototype`、`resolving-merge-conflicts`、`scaffold-exercises`、`tdd` 等细分执行器默认不进入常驻隐式选择面，由入口推荐后由用户显式调用（或回复「直接执行」时按需读取）。
 - 边界：调研走 `agent-reach` / `research`，长篇写作走 `writing`，UI 走 `finesse-ui`，skill 生态治理走 `dao-skill`。
 
 **research-flow（调研域编排入口）**
-- 定位：接住调研、外部证据、目标数据、样本分析和社媒运营请求，先判断证据目标，再选择执行器。
-- 调用策略：模型可调用。`research`、`fetchflow`、`reverse-flow`、`museon-cli` 按需读取。`agent-reach` 保留模型可调用，因为 URL 或平台名出现时它是强制入口。
+- 定位：接住调研、外部证据、目标数据、样本分析和社媒运营请求，先判断证据目标，再推荐应显式调用的执行器并附区分理由后停下等待用户调用或确认。
+- 调用策略：模型可调用。`research`、`fetchflow`、`reverse-flow`、`museon-cli` 默认由入口推荐后由用户显式调用（或回复「直接执行」时按需读取）。`agent-reach` 保留模型可调用，因为 URL 或平台名出现时它是强制入口。
 - 边界：长篇写作走 `writing`，UI 走 `finesse-ui`，skill 生态治理走 `dao-skill`。
 
 **finesse-ui（UI 域路由入口）**
@@ -101,12 +101,12 @@ dao-skill（元设计器/生命周期管理层）
 - 路由契约（§0.A）：brand（设计即产品）/ product（产品 UI，再分 dashboard/analytics、workflow、AI assistant 三 sub-register）/ zine / diagram 四 register；
   - 纸刊/拼贴/照片类 brief → 路由到独立 **`zine-ui`** skill（实景拼贴/影像蒸馏/抽象记忆面板三路径）
   - 架构图/流程图/时序图/ER 图等 → 路由到独立 **`diagram-design`** skill（**54 图型**，含架构增量/轴测/桑基/鱼骨/Wardley/服务蓝图/故事地图/包结构/程序图；draw.io/Mermaid/Excalidraw 导入；HTML/SVG/PNG 导出）
-- 调用策略：模型可调用。`zine-ui` 与 `diagram-design` 作为视觉执行器按需读取。
+- 调用策略：模型可调用。隐式触发时默认先推荐 `/zine-ui`、`/diagram-design` 或 `/finesse-ui <verb>` 并附区分理由后停下；用户显式调用或回复「直接执行」时直接执行（路由到子 skill 时按需读取其 `SKILL.md`）。
 - 继承契约：zine-ui 与 diagram-design 继承 finesse 的 craft floor + cheapness blacklist + a11y 门（全表在 finesse `references/design-dna.md` §1 与 `references/anti-cheap.md`）；无跨 register 继承（dashboard 不是品牌页加图表）
 
 **nature（科研域编排入口）**
-- 定位：接住文献、论文、统计、图表、投稿、返修、专利和实验记录请求，按科研产物与阶段路由到 `nature-*` 执行器。
-- 调用策略：模型可调用。全部子 skill 按需读取，`nature-shared` 只作为共享引用包加载，不作为用户工作流入口。
+- 定位：接住文献、论文、统计、图表、投稿、返修、专利和实验记录请求，按科研产物与阶段推荐应显式调用的 `nature-*` 执行器并附区分理由后停下等待用户调用或确认。
+- 调用策略：模型可调用。全部子 skill 默认由入口推荐后由用户显式调用（或回复「直接执行」时按需读取），`nature-shared` 只作为共享引用包加载，不作为用户工作流入口。
 - 边界：通用长篇写作走 `writing`，通用调研走 `research-flow`，通用图示走 `diagram-design`，skill 生态治理走 `dao-skill`。
 
 ### 第二层 · skill 内子智能体分派（编排但不跨命名 skill）
@@ -119,7 +119,7 @@ dao-skill（元设计器/生命周期管理层）
 ### 第三层 · 领域内分工流水线（writer 域）
 
 - **writing 三件套**（fragments/shape/beats 全部 `disable-model-invocation`，由编排层代跑）
-  - **编排层 `writing`**（model-invoked，2026-08-29 补）：接写作意图 → 查产物文件判阶段（文件即状态）→ 路由到三件套并显式传 pile/产物路径，替代手动串联、提高触发命中率。默认产物路径 `writing/fragments.md`（explore）+ `writing/article.md`（exploit）；阶段可跳过（有素材直接 exploit）；不重写三件套机制，执行时 Read 子 skill 的 SKILL.md，冲突以子 skill 为准。成文后有去味需求 → 路由 `writing-humanizer`
+  - **编排层 `writing`**（model-invoked，2026-08-29 补）：接写作意图 → 查产物文件判阶段（文件即状态）→ 推荐应显式调用的子 skill 与 pile/产物路径并停下等待用户调用或确认（用户点名或回复「直接执行」时再 Read 子 skill 的 `SKILL.md` 执行）。默认产物路径 `writing/fragments.md`（explore）+ `writing/article.md`（exploit）；阶段可跳过（有素材直接 exploit）；不重写三件套机制，冲突以子 skill 为准。成文后有去味需求 → 推荐 `writing-humanizer`
   - 分工契约：`writing-fragments`（explore：grilling 式访谈挖碎片，产出 H1 + `---` 分隔的碎片文件，只 append 不删改）→ `writing-shape`（exploit：起点驱动逐段成文，线性正式文章）**|** `writing-beats`（exploit：选择冒险式逐 beat 推进，叙事旅程）；**shape 与 beats 是替代关系不是接力**
   - 核心纪律：Grounding（概念先落地才能被引用；prerequisite 读者自带 vs introduced 文内引入；两块均可 lean 只能落在 grounded 上）；explore 声明"定结构越界"、exploit 声明"挖新料越界"——互斥认知模式的拆分
   - 产物契约：碎片文件手动喂给 exploit；exploit 视碎片文件为只读采石场，产出独立文章文件
@@ -129,7 +129,7 @@ dao-skill（元设计器/生命周期管理层）
 
 ### 科研与学术批次（nature-skills，2026-12-30 入库）
 
-- 顶层入口 `nature` 负责按科研产物和阶段路由。25 个独立 skill + 共享引用包 `nature-shared` 保持顶层平铺，以兼容宿主发现机制；子 skill 由 `nature` 按需读取。
+- 顶层入口 `nature` 负责按科研产物和阶段推荐 `nature-*` 执行器并停下等待显式调用（或回复「直接执行」时按需读取）。25 个独立 skill + 共享引用包 `nature-shared` 保持顶层平铺，以兼容宿主发现机制。
 - 调用策略：`nature` 保持模型可调用。所有 `nature-*` 子 skill 采用 `disable-model-invocation: true` 与 `allow_implicit_invocation: false`，用户仍可直接点名，入口路由时读取对应 `SKILL.md`。`nature-shared` 是依赖包，不作为用户工作流入口。
 - 共享依赖：各 skill 以 `../nature-shared/...` 引用共享包，`nature-rockmech` 另引用 `../nature-polishing/...`——这些目录必须同级共存，不可单独搬运或删除。
 - 边界：通用长篇写作仍归 `writing` 三件套 + `writing-humanizer`；通用演示归 `to-ppt`；通用图示归 `diagram-design`。学术论文/文献/投稿/返修走 nature 系列。

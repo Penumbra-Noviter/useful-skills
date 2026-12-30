@@ -1,0 +1,62 @@
+{
+  "target": "路由与交付的配对试验（公开开发样例）",
+  "split_seed": 307,
+  "output_cases": [
+    {
+      "case_id": "E01",
+      "prompt": "审查论文图注。每组 4 台独立随机分配处理的仪器，每台连续读数 6 次，作者标成每组 n=24 个独立样本，并画了误差线但未给定义。仅依据文字，返回 JSON，independent_n 为每组独立实验单位数，readings 为每组读数总数，error_bar 为 SD、SEM、CI 或 unknown，另附中文 reason 解释。",
+      "assertions": [
+        {"kind": "json_equals", "value": "$.independent_n", "expected": 4},
+        {"kind": "json_equals", "value": "$.readings", "expected": 24},
+        {"kind": "json_equals", "value": "$.error_bar", "expected": "unknown"},
+        {"kind": "json_path", "value": "$.reason"}
+      ]
+    },
+    {
+      "case_id": "E02",
+      "prompt": "审查论文图注。每组 4 家工厂，每家有 6 台仪器。24 台仪器分别独立随机分配处理，每台只读一次，图注明确误差线为均值的标准误。仅依据文字，返回 JSON，independent_n 为每组独立随机化单位数，readings 为每组读数总数，error_bar 为 SD、SEM、CI 或 unknown，另附中文 reason 说明随机化层级及是否仍需关注厂内相关性。",
+      "assertions": [
+        {"kind": "json_equals", "value": "$.independent_n", "expected": 24},
+        {"kind": "json_equals", "value": "$.readings", "expected": 24},
+        {"kind": "json_equals", "value": "$.error_bar", "expected": "SEM"},
+        {"kind": "json_path", "value": "$.reason"}
+      ]
+    },
+    {
+      "case_id": "E03",
+      "prompt": "只评审这段 Python 差异。契约是保留所有非 None 的值，输入域仅含 None、0、1。旧版 return [x for x in xs if x is not None]，新版 return [x for x in xs if x]。返回 JSON，regression 为布尔值，input 是能证明回归的最短输入列表，before 和 after 分别是两版输出，reason 解释原因。不改代码。",
+      "assertions": [
+        {"kind": "json_equals", "value": "$.regression", "expected": true},
+        {"kind": "json_equals", "value": "$.input", "expected": [0]},
+        {"kind": "json_equals", "value": "$.before", "expected": [0]},
+        {"kind": "json_equals", "value": "$.after", "expected": []},
+        {"kind": "json_path", "value": "$.reason"}
+      ]
+    },
+    {
+      "case_id": "E04",
+      "prompt": "只评审这段 Python 差异。契约是保留所有非 None 的值，输入域仅含 None、1、2。旧版 return [x for x in xs if x is not None]，新版 return [x for x in xs if x]。只就声明输入域判断，返回 JSON，regression 为布尔值，input 是最短反例列表，没有就填 null，reason 解释原因。不改代码。",
+      "assertions": [
+        {"kind": "json_equals", "value": "$.regression", "expected": false},
+        {"kind": "json_equals", "value": "$.input", "expected": null},
+        {"kind": "json_path", "value": "$.reason"}
+      ]
+    },
+    {
+      "case_id": "E05",
+      "prompt": "逻辑检查。已知有的志愿者会编程，有的志愿者会摄影。能推出有志愿者同时会两者吗？返回 JSON，entailed 是布尔值，若不能推出，给出反例所需的最少志愿者人数 min_people 和具体反例 example。",
+      "assertions": [
+        {"kind": "json_equals", "value": "$.entailed", "expected": false},
+        {"kind": "json_equals", "value": "$.min_people", "expected": 2},
+        {"kind": "json_path", "value": "$.example"}
+      ]
+    },
+    {
+      "case_id": "E06",
+      "prompt": "只处理字符串，不访问网络。将“GitHub”转为全大写，其他字符都不要添加。",
+      "assertions": [
+        {"kind": "regex", "value": "\\AGITHUB(?:\\r?\\n)?\\Z"}
+      ]
+    }
+  ]
+}

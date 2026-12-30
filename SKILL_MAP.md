@@ -111,12 +111,12 @@
 |---|---|
 | **to-ppt** | **演示文稿**：创建/编辑/复刻/读取/导出，每次交付 PPTD 工程目录 + 本地 .pptx（内嵌字体、fade 转场） |
 | **officecli** | **Office 文档 CLI**：创建/检查排版/校对/加图表/定向编辑/渲染 PNG，无需装 Office；与文档插件族协作（取它们的设计规格，用 officecli 执行与渲染） |
-| **writing** | **长篇写作编排入口**：查产物文件判阶段 → 路由 fragments / shape / beats，成文后可选 humanizer |
-| **writing-fragments** | 写作·**探索**：由 `writing` 按需读取，访谈式挖原始素材碎片，尚无结构（只 append 不删改） |
-| **writing-shape** | 写作·**收束**：由 `writing` 按需读取，把素材线性排成文章，逐段成文 |
-| **writing-beats** | 写作·**叙事**：由 `writing` 按需读取，把素材排成"节拍"旅程，叙事成文（与 shape 二选一，不接力） |
-| **writing-humanizer** | **去掉文本里的 AI 味**（中文 AI 味），由 `writing` 在成文后按需读取；默认一次改稿，要检测/指标/报告时走脚本检测 + 语义判读 + 前后复测闸门 |
-| **diagram-design** | **54 种示意图**，由 `finesse-ui` 按需读取（架构/架构增量/流程/时序/状态机/ER/步骤/泳道/甘特/象限/雷达/桑基/鱼骨/Wardley/服务蓝图/故事地图/事件建模/需求追溯/进度网络/包结构/程序图…）→ 内联 SVG 的独立 HTML；可导入并重绘 draw.io / Mermaid / Excalidraw / PlantUML |
+| **writing** | **长篇写作编排入口**：查产物文件判阶段 → 推荐应显式调用的 fragments / shape / beats 或 humanizer 并停下 |
+| **writing-fragments** | 写作·**探索**：由 `writing` 推荐或确认后按需读取，访谈式挖原始素材碎片，尚无结构（只 append 不删改） |
+| **writing-shape** | 写作·**收束**：由 `writing` 推荐或确认后按需读取，把素材线性排成文章，逐段成文 |
+| **writing-beats** | 写作·**叙事**：由 `writing` 推荐或确认后按需读取，把素材排成"节拍"旅程，叙事成文（与 shape 二选一，不接力） |
+| **writing-humanizer** | **去掉文本里的 AI 味**（中文 AI 味），由 `writing` 在成文后推荐或确认后按需读取；默认一次改稿，要检测/指标/报告时走脚本检测 + 语义判读 + 前后复测闸门 |
+| **diagram-design** | **54 种示意图**，由 `finesse-ui` 推荐或确认后按需读取（架构/架构增量/流程/时序/状态机/ER/步骤/泳道/甘特/象限/雷达/桑基/鱼骨/Wardley/服务蓝图/故事地图/事件建模/需求追溯/进度网络/包结构/程序图…）→ 内联 SVG 的独立 HTML；可导入并重绘 draw.io / Mermaid / Excalidraw / PlantUML |
 | **obsidian-vault** | **Obsidian 笔记**：搜索/创建/整理，带 wikilink 和索引笔记 |
 
 ---
@@ -126,7 +126,7 @@
 | Skill | 一句话用途（含触发词） |
 |---|---|
 | **finesse-ui** | **高质量 web 界面**：品牌页/产品页/工作流 UI/AI 助手 UI/电商/纸刊拼贴，按 register 路由，防廉价感；图表类 brief 路由到 diagram-design |
-| **zine-ui** | **照片/诗意类 brief**，由 `finesse-ui` 按需读取；纸面材料语言（拾景纸刊）：实景拼贴/影像蒸馏/抽象记忆面板三路径 |
+| **zine-ui** | **照片/诗意类 brief**，由 `finesse-ui` 推荐或确认后按需读取；纸面材料语言（拾景纸刊）：实景拼贴/影像蒸馏/抽象记忆面板三路径 |
 
 ---
 
@@ -157,7 +157,7 @@
 
 ## 域 9｜科研与学术 —— 读论文、写论文、投稿与返修
 
-> 先走 `nature` 编排入口，再按需读取下方执行器。覆盖检索 / 精读 / 翻译 / 写作 / 润色 / 统计 / 绘图 / 投稿 / 返修 / 专利 / 实验日志。nature-skills 批次 25 个 skill + 共享包 `nature-shared`（上游 `Yuan1z0825/nature-skills`，Apache-2.0）。
+> 先走 `nature` 编排入口推荐应显式调用的 `nature-*` 执行器（确认或点名后再按需读取）。覆盖检索 / 精读 / 翻译 / 写作 / 润色 / 统计 / 绘图 / 投稿 / 返修 / 专利 / 实验日志。nature-skills 批次 25 个 skill + 共享包 `nature-shared`（上游 `Yuan1z0825/nature-skills`，Apache-2.0）。
 
 | Skill | 一句话用途（含触发词） |
 |---|---|
@@ -223,7 +223,7 @@
 查资料 agent-reach / research，爬+逆 fetchflow（crawl / reverse 子模块），纯逆向 reverse-flow，社媒 museon-cli；
 文档 to-ppt + officecli（插件族 docx / pdf / pptx / xlsx），长文 writing（fragments→shape/beats，完稿 humanizer 去 AI 味），
 图示 diagram-design（54 型），笔记 obsidian-vault；
-学术论文先走 nature，再按需读取 academic-search / downloader / literature-pipeline / citation / ref-verifier，
+学术论文先走 nature 推荐执行器（确认或点名后读取 academic-search / downloader / literature-pipeline / citation / ref-verifier，
 读 paper-card / paper-xray / reader / paper-trans，写 writing / polishing / proposal-writer / social-science / rockmech，
 统计 statistics / data，图 figure / gds-figure，审 reviewer / response，导出 paper2ppt / image2ppt / paper2word / paper-to-patent，日志 experiment-log（共享包 nature-shared）；
 界面 finesse-ui / zine-ui；

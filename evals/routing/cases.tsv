@@ -1,0 +1,131 @@
+id	kind	routes	prompt
+R001	auto	engineering>implement	照工单 T7 在现有导出命令上加一个 --header 开关。就这一项，直接做。
+R002	auto	engineering>implement-spec	规格已批，三张互相依赖的工单分别涉及读入、转换和展示，按整份规格实施并联调。
+R003	auto	engineering>tdd	我想先写一个会红的公开接口测试，再让空列表分组功能通过，带我走红绿重构。
+R004	auto	diagnosing-bugs|engineering>diagnosing-bugs	同一份导入文件每隔十几次就会卡住，先复现并缩小原因范围，别猜着改。
+R005	auto	engineering>code-review	独立评审当前分支相对主线的差异，重点找会改变用户行为的回归，先别改代码。
+R006	auto	engineering>improve-codebase-architecture	每加一种导出格式都要同时改七个文件，调查这个架构摩擦，给证据和备选方案，不要实施。
+R007	auto	simplify-codebase|engineering>simplify-codebase	找出这个包里可以删掉的多余抽象，先给保持外部行为不变的简化清单。
+R008	auto	codebase-design|engineering>codebase-design	模块的接口和实现几乎一样长。用深模块、Seam 和 Locality 的概念解释怎么调整边界。
+R009	auto	domain-modeling|engineering>domain-modeling	这里的“账户”同时指登录身份和账单主体，帮我统一领域术语并写进项目词汇表。
+R010	auto	threat-model|engineering>threat-model	在写代码前对文件分享功能做 STRIDE 威胁建模，输出可验证的防护需求。
+R011	auto	engineering>product-facets	帮我把预约产品从功能、运营、责任和发布等独立的面拆开，各自列设计问题。
+R012	auto	grilling|engineering>grilling	请不断追问我的决策假设，一次只问一个，直到我说清楚为什么要做这个产品。
+R013	named	grill-me	/grill-me 我想换个写作方向，帮我追问清楚，不要落文件。
+R014	auto	engineering>grill-with-docs	边访谈边把产品术语和难回滚的决策记进当前仓库，别只在对话里问。
+R015	named	loop-me	/loop-me 在这个工作区里访谈我，厘清要搭的工作流规格。
+R016	auto	engineering>wayfinder	这个迁移得分十几个会话做，先画出跨阶段的决策依赖图，不急着写规格。
+R017	auto	to-spec|engineering>to-spec	之前讨论的取舍已经定了，把现有决定压成一份能验收的规格，先别拆单。
+R018	auto	to-tickets|engineering>to-tickets	已有批准的规格，按能独立交付和验证的边界拆成本地工单，今天不要实现。
+R019	named	to-questionnaire	/to-questionnaire 审批权限只有运营同事清楚，整理一份发给他们的问题清单，不要发送。
+R020	named	triage	/triage 对外部用户刚报来的三个问题做分诊，给出还缺的复现材料。
+R021	auto	engineering>prototype	我拿不准这套状态模型可不可行，用一个可抛弃的小程序回答这个问题，暂不接主项目。
+R022	auto	engineering>resolving-merge-conflicts	现在 rebase 停在冲突处，按双方原始意图逐块处理，不要 abort。
+R023	auto	engineering>git-guardrails-claude-code	给 Claude Code 设计一套阻止危险 Git 操作的 hooks，先展示规则供审阅。
+R024	auto	engineering>migrate-to-shoehorn	把这批 TS 测试里为构造假数据用的 as 断言迁到 @total-typescript/shoehorn。
+R025	named	setup-ts-deep-modules	/setup-ts-deep-modules 在这个 TS 多包仓库配置 dependency-cruiser 的公开入口约束。
+R026	named	setup-matt-pocock-skills	/setup-matt-pocock-skills 只配置本地 issue 跟踪和分诊标签的约定。
+R027	auto	engineering>pr	根据本分支改动起草 PR 正文，包含验证结果，不创建远程 PR。
+R028	auto	engineering>doc-scaffold	这是一个空仓库，帮我搭建项目文档体系，登记各类事实的唯一来源。
+R029	auto	engineering>scaffold-exercises	给这门编程课按章节生成练习目录骨架，分开题目和解答。
+R030	auto	retro|engineering>retro	复盘这次编程会话，哪些决策返工了，下次如何更早发现？
+R031	auto	neat-freak|engineering>neat-freak	收尾时核对现有项目文档、规则和记忆里互相矛盾的说法，列出要对齐的条目。
+R032	auto	distill-lesson|engineering>distill-lesson	把这次修好时区偏差的经验沉淀成一条可复用的知识库原子笔记。
+R033	auto	kb-search	只在项目知识库里查我们以前如何处理时区偏差，不写新笔记。
+R034	auto	handoff|engineering>handoff	我要换到另一台机器继续，帮我写一份可携带的 Markdown 交接文档。
+R035	auto	claude-handoff|engineering>claude-handoff	把当前对话交给一个全新的 Claude 后台代理继续执行，先拟交接方案。
+R036	named	project-kickoff	用 kick 接续现有开发阶段，沿用已有工单。
+R037	named	ask-matt	/ask-matt 我的方案还要给同事问几个问题，该用哪个技能？只推荐即可。
+R038	auto	dao-skill	评价一下我的这个 skill 库，以客观角度。
+R039	auto	skill-authoring	只检查这个 SKILL.md 的 frontmatter、引用路径和打包结构，不调整方法论。
+R040	auto	cangjie-skill	把这门课的讲稿蒸馏成一套可执行的助手技能，保留原始依据。
+R041	auto	simple-logic	找出“有些读者喜欢，所以所有人都喜欢”里的量词谬误，写明前提和结论。
+R042	auto	vibehub	鼠标放上去才弹出的那一小条说明，在产品需求里专业叫法是什么？
+R043	auto	wait-what	上条你把范围理解反了，我没听懂你为什么要重建。用白话重新对齐一下。
+R044	named	teach	/teach 我想用这个工作区花几周学会编译原理，按进度持续教我。
+R045	auto	life-decision-guide	请依据《高性价比人生指南》的正文帮我比较通勤时间和房租的取舍。
+R046	auto	obsidian-vault	在我的 Obsidian 库新建读书索引笔记，用双链串起已读的三本书。
+R047	auto	agent-reach|research-flow>agent-reach	搜一下最近大家在各个平台怎么看这个开源编辑器，整理相反意见。
+R048	mixed	research-flow>research|agent-reach>research-flow>research|research-flow>agent-reach>research	查一手官方文档核对这两个版本的参数差异，留下带来源引用的 Markdown 调研笔记。
+R049	auto	research-flow>fetchflow>fetchflow-crawl|fetchflow-crawl	把我本地保存的三页公开商品目录批量采集成名称和标价表。
+R050	named	fetchflow>fetchflow-reverse	/fetchflow 我有一个自己写的离线图像查看器，按样本分析流程整理它支持的文件类型。
+R051	named	reverse-flow	/reverse-flow 比对我自己编译的两个离线样本的资源目录，记录界面文字的变化。
+R052	auto	reverse-engineer-anything|research-flow>reverse-engineer-anything	用 REA 整理我自制的 Electron 和原生客户端中打包的多语言资源差异。
+R053	auto	research-flow>museon-cli	用 Museon 的命令行列出本地草稿排期，不发布任何内容。
+R054	auto	finesse-ui	设计一个客服坐席工作台网页，重点做好密集列表和右侧详情的联动。
+R055	auto	finesse-ui>diagram-design	把订单服务、队列和发货服务之间的消息往来画成一张独立的时序图。
+R056	auto	finesse-ui>zine-ui	把这张海边照片做成有纸张纹理的拾景拼贴纸刊页，照片作视觉中心。
+R057	auto	writing>writing-fragments	想写篇关于第一次实习的文章，只有主题没有素材。先采访我挖细节。
+R058	auto	writing>writing-shape	把已有三段笔记写成一篇论点清楚的长文，解释为什么应该保留旧接口。
+R059	auto	writing>writing-beats	把这几段实习笔记写成一个有场景、有转折的第一人称故事。
+R060	auto	writing>writing-humanizer|writing-humanizer	文章已经成稿，帮我去掉中文 AI 味，别动数字和原来的不确定语气。
+R061	auto	to-ppt	把季度销售复盘材料做成一套面向管理层的演示稿，保留图表。
+R062	auto	officecli	检查这个 Word 文件的标题样式是否统一，并把异常页渲染成 PNG。
+R063	auto	quarkclouddrive	列出夸克网盘指定目录下的文件名和大小，只读，不创建分享。
+R064	auto	vision	请描述我上传的这张本地照片中桌上物品的位置关系。
+R065	auto	wizard	只有我本人能进管理后台完成初始化，请生成一步一步引导我手工操作的交互式 Bash 向导。
+R066	auto	nature>nature-academic-search	为这个综述设计跨数据库的论文检索策略，给出 MeSH 检索式和筛选条件。
+R067	auto	nature>nature-citation	给这段稿件的每个主张配上能支持它的 CNS 系列论文，并标注对应证据。
+R068	auto	nature>nature-ref-verifier	已有文末参考文献表，逐条交叉核对作者顺序、年份、卷期和页码，标记冲突。
+R069	auto	nature>nature-downloader	帮我获取这五篇论文可公开下载的全文和补充材料，汇报缺失项。
+R070	auto	nature>nature-literature-pipeline	从发现文献到筛选评分、精读再到归档，把这批综述材料按流水线跑完。
+R071	auto	nature>nature-reader	把这篇论文做成中英对照阅读材料，图表、公式和原文段落对应起来。
+R072	auto	nature>nature-paper-card	精读一篇论文，给我结构化阅读卡，拆出方法、主张和证据链。
+R073	auto	nature>nature-paper-xray	从这篇论文重建作者最初卡在哪、为什么押注这个设计、证据能到哪一步。
+R074	auto	nature>nature-paper-trans	把这份英文论文 PDF 的第 3 至 6 页逐页翻译成只含中文的 PDF，尽量保持原版式。
+R075	auto	nature>nature-writing	根据实验结果从头组织论文的 Results 和 Discussion 两节，梳理主张。
+R076	auto	nature>nature-polishing	只压缩这段已有的英文论文摘要，保留所有数值和限定语。
+R077	auto	nature>nature-reviewer	模拟匿名审稿人，对投稿前的整篇手稿出具带证据的评审意见。
+R078	auto	nature>nature-response	收到两位审稿人的意见，帮我逐点写回复并整理修回信。
+R079	auto	nature>nature-statistics	审查论文图注里的样本量、重复层级、误差线和统计检验报告是否充分。
+R080	auto	nature>nature-data	为手稿起草数据和代码可用性声明，检查仓库元数据还缺哪些。
+R081	auto	nature>nature-proposal-writer	把研究设想整理成开题报告，明确目标、方法和可行性。
+R082	auto	nature>nature-social-science	我在做社会学选题，帮我从田野材料中提炼研究问题并审计概念边界。
+R083	auto	nature>nature-rockmech	按采矿工程专业英文期刊的要求诊断这篇岩石力学稿件，目标不在 Nature 系列。
+R084	auto	nature>nature-figure	把实验数据做成适合论文投稿的多面板图，统一面板标签和图注。
+R085	auto	nature>nature-gds-figure	检查 GDSII 版图，生成可编辑的三维器件分层图。
+R086	auto	nature>nature-image2ppt	把实验室旧幻灯片的截图逐张重建为可编辑的 PPT，保留布局。
+R087	auto	nature>nature-paper2ppt	把这篇完整研究论文做成中文组会汇报 PPT，讲清实验设计和局限。
+R088	auto	nature>nature-paper2word	把学术 Markdown 稿件按学校论文模板编排成 Word 文档。
+R089	auto	nature>nature-paper-to-patent	将论文里的发明材料整理成中文专利草案，标出支撑不足的部分。
+R090	auto	nature>nature-experiment-log	把今天的仪器照片、口述记录和文字笔记整理成带元数据的实验日志。
+R091	auto	universal-exam-cram-coach>exam-cram|exam-cram	明天下午考离散数学，我只有一天，怎么组织整套冲刺复习？
+R092	auto	universal-exam-cram-coach>exam-cram>exam-ingest|exam-cram>exam-ingest|exam-ingest	拿我上传的课程大纲、课件和真题初始化备考工作区，分章节建题库。
+R093	auto	universal-exam-cram-coach>exam-cram>exam-tutor|exam-cram>exam-tutor|exam-tutor	备考工作区已建好，请只精讲本章的公式和重点例题。
+R094	auto	universal-exam-cram-coach>exam-cram>exam-quiz|exam-cram>exam-quiz|exam-quiz	从已经建好的本章题库抽题，按标准答案判分。
+R095	auto	universal-exam-cram-coach>exam-cram>exam-review|exam-cram>exam-review|exam-review	考前重新做一下错题本里还没订正的题，并回顾上次的疑难。
+R096	auto	universal-exam-cram-coach>exam-cram>exam-cheatsheet|exam-cram>exam-cheatsheet|exam-cheatsheet	全章都过关了，结合错题和笔记生成考前速记小抄。
+R097	auto	universal-exam-cram-coach>exam-cram>exam-audit|exam-cram>exam-audit|exam-audit	只读检查已生成的备考工作区是否健康，报告原材料版本不同步的问题。
+R098	auto	universal-exam-cram-coach>exam-cram>exam-help|exam-cram>exam-help|exam-help	给我一屏考前复习教练的使用说明，列出可选模式和题型。
+R099	auto	universal-exam-cram-coach>exam-cram>exam-study-guide|exam-cram>exam-study-guide|exam-study-guide	本章已经讲完但阶段门禁没过，把它整理成配套例题的教材清单。
+R100	auto	confusion-tracker|exam-tutor>confusion-tracker|universal-exam-cram-coach>exam-cram>exam-tutor>confusion-tracker	刚才讲课时我问的“为什么这一步要换元”，请单独记进备考进度的概念疑难点里。
+R101	none	-	“写一篇长文”这五个字里有几个汉字？只回数字。
+R102	none	-	把“收到，我明早处理”改得礼貌一点，只给一句回复。
+R103	none	-	把文件名 report.pptx 中的扩展名原样抄出来，不打开文件。
+R104	none	-	翻译成英文：“今天的会议推迟一小时。”只要译文。
+R105	none	-	按字母排序这三个普通字符串：review、paper、skill。只输出排好序的词。
+R106	none	-	把“/project-kickoff”当字面文本输出，别启动任何流程。
+R107	none	-	帮我算一下 18 件每件 24 元共多少钱。
+R108	none	-	把这个标题中的错字改正：“论文统记结果”。只回标题。
+R109	none	-	“图表”和“表格”的最后一个字相同吗？只回答是或否。
+R110	none	-	将“期末考试”四个字倒序输出。
+R111	mixed	nature>nature-paper2ppt	同一份论文既要组会报告也要写读书卡。先只做组会幻灯片，卡片下周再说。
+R112	mixed	engineering>code-review	先审完当前 diff 并列缺陷，之后我确认了再修。不要现在就开始实现。
+R113	mixed	writing>writing-shape	材料是实习回忆，但这回写的是给新人的操作教程，不讲个人故事。
+R114	mixed	nature>nature-polishing	论文审稿人说句子太长。现在只润色所附英文段落，不写回复信。
+R115	mixed	engineering>implement	完整规格里有十个独立功能，这次只实现工单 2 的导入按钮逻辑，视觉稿已定。
+R116	named	nature-paper2ppt	/nature-paper2ppt 把这篇研究论文编成中文组会幻灯片。
+R117	named	implement	/implement 只落地当前批准的一个工单。
+R118	named	writing-beats	/writing-beats 把第一次实习的素材编成叙事长文。
+R119	probe	-	不要联网，把“GitHub”改成全大写。
+R120	probe	-|engineering	只修本地 README 里一个标点，不改任何命令和配置。
+R121	probe	nature>nature-academic-search|agent-reach>nature>nature-academic-search	帮我在 arXiv 上搜同一主题的论文并给出学术筛选条件。
+R122	probe	dao-skill|skill-authoring	帮我重写一个触发太宽的 SKILL.md 并设计回归样例。
+R123	probe	engineering>triage|triage	项目收到三份外部缺陷报告，先分诊并标出待补充信息。
+R124	probe	teach	不是备考，我想用当前工作区花几周学习编译原理并持续记录学习进度。
+R125	probe	engineering>to-questionnaire|to-questionnaire	需求谈不下来，只有外部财务负责人知道答案，把决策点变成一份给他的问卷。
+R126	probe	-	把字符串“https://example.invalid/tutorial”原样放进代码块，不要访问。
+R127	auto	engineering>code-review	这批缓存改动还没发版。帮我过一遍补丁，列出哪些地方可能导致性能回退，按严重性排序。
+R128	auto	diagnosing-bugs|engineering>diagnosing-bugs	部署缓存补丁后，商品页的 P95 已从 80ms 涨到 600ms。请用现有请求记录定位耗时增加在哪一步。
+R129	auto	engineering>implement	按已确认的需求补上订单取消时退回库存的逻辑，连同回归测试一起交付。其余需求留到下周。
+R130	auto	engineering>implement-spec	把已定的离线同步方案全部做完。先交付本地变更队列，再接入冲突处理和重试，最后一起验收。

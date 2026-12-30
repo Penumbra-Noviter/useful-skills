@@ -1,11 +1,11 @@
 ---
 name: writing
-description: 写作编排层：一个入口把长篇写作意图路由到 writing 三件套的正确阶段——writing-fragments（explore，访谈挖素材）/ writing-shape（exploit，线性成文）/ writing-beats（exploit，叙事成文）。通过检查已有写作产物文件判定当前阶段并自动衔接，替代用户手动串联三件套。成文后若有去 AI 味需求，路由到 writing-humanizer 做润色。Use when the user wants to write an article, essay, long post, story, or long-form prose; turn notes, material, or a transcript into a piece of writing; continue or reshape an already-started piece; or doesn't know how to start. 触发词：写文章、写一篇、写长帖、把素材写成文、这篇怎么写、帮我写个东西、write an article/essay/story/long post、turn this into prose、write this up、去AI味、去AI痕迹、人性化、写得像人、AI味太重、humanize、de-AI. 不接管：短回复、评论、commit message、一句话文案——那不属于三件套的成文工作。
+description: 写作编排层：把长篇写作意图路由到 writing 三件套的正确阶段——writing-fragments（explore，访谈挖素材）/ writing-shape（exploit，线性成文）/ writing-beats（exploit，叙事成文），或成文后的去 AI 味润色 writing-humanizer。默认先检查已有产物文件判定阶段，给出应显式调用的 /skill 与区分理由后停下，等待用户调用或确认执行。Use when the user wants to write an article, essay, long post, story, or long-form prose; turn notes, material, or a transcript into a piece of writing; continue or reshape an already-started piece; or doesn't know how to start. 触发词：写文章、写一篇、写长帖、把素材写成文、这篇怎么写、帮我写个东西、write an article/essay/story/long post、turn this into prose、write this up、去AI味、去AI痕迹、人性化、写得像人、AI味太重、humanize、de-AI. 不接管：短回复、评论、commit message、一句话文案——那不属于三件套的成文工作。
 ---
 
 # Writing（编排层）
 
-**写作编排层，不是第四种写法。** 你路由到三件套既有机制，不重写。你的工作是接住意图、判定阶段、传好文件路径——然后按对应子 skill 的 SKILL.md 执行，冲突以子 skill 为准。
+**写作编排层，不是第四种写法。** 你先查产物文件判阶段、给出应显式调用的子 skill 推荐与路径建议，然后停下等待用户显式调用或回复「直接执行」。不重写子 skill 机制，冲突以子 skill 为准。
 
 ## 何时接，何时不接
 
@@ -50,12 +50,17 @@ description: 写作编排层：一个入口把长篇写作意图路由到 writin
 
 **路由前不用重新盘点三件套能力**——你的工作是路由和传参，不是复述机制。
 
-## Step 3 · 衔接契约
+## Step 3 · 输出推荐并衔接
 
-1. **执行时读子 skill**：路由到哪个阶段，就 Read 那个子 skill 的 `SKILL.md` 并按其流程执行（三件套是 user-invoked，由你代跑）。本文件不复制其机制（grounding/append/只读 pile/改写规则一律以子 skill 为准）。
-2. **路径在调用时显式传入**：explore 传产物路径；exploit 传 pile 路径 + 产物路径。子 skill 内部"没给路径就问一次"的兜底永远不该触发——你已经传了。
-3. **产物文件冲突**：`article.md` 已存在且是新一篇 → 问一次（覆盖/另起名），不静默覆盖。
-4. **跨 session 衔接**：新会话靠产物文件判定阶段，直接续。本 skill 自身不留状态文件——状态 = 产物文件本身（跨 skill 编排关系记在 README「编排架构」与本文件 Step 2 路由表，本编排层不记单个写作事项）。
+1. **默认推荐后停下**：完成 Step 1 只读文件检查与 Step 2 阶段判定后，不读取或执行子 skill 正文，按以下格式输出并等待用户显式调用：
+   - **推荐调用**：`/<slug>`（阶段：<explore / exploit 论述 / exploit 叙事 / 成文后去味>）
+   - **为什么选它**：<1 句，结合意图与产物文件状态>
+   - **为什么不是 `<相邻易混 skill>`**：<1 句边界区分，如 `writing-shape` vs `writing-beats`，或 `writing-fragments` vs `writing-humanizer`>
+   - **可直接复制**：`/<slug> <任务说明与已确定的 pile/产物路径>`
+   - 末行提示：回复「直接执行」可按推荐读取并执行；若 `article.md` 已存在且是新一篇，提醒确认覆盖或另起名。
+2. **确认后或点名后执行**：仅当用户已显式点名子 skill 或明确回复「直接执行」时，才 Read 对应子 skill 的 `SKILL.md` 并按其流程执行（本文件不复制 grounding/append/只读 pile/改写规则）。
+3. **路径显式带入**：无论推荐命令还是直接执行，都把 pile 路径与产物路径显式写清，避免触发子 skill「问一次存哪」的兜底。
+4. **跨 session 衔接**：新会话靠产物文件判定阶段；本 skill 自身不留状态文件（状态 = 产物文件本身）。
 
 ## Step 4 · 成文后润色（可选，去 AI 味）
 
@@ -71,11 +76,11 @@ description: 写作编排层：一个入口把长篇写作意图路由到 writin
 
 - [ ] 接住了成文意图：用户说"写文章/写长帖/把素材写成文"，你路由到了本编排层，而不是当普通聊天处理
 - [ ] 阶段判定先查文件：产物文件存在时，没有要求用户重新解释进度
-- [ ] 路由命中正确子 skill：explore（fragments）/ exploit 论述（shape）/ exploit 叙事（beats）三者选对了，或只在形状模糊时问了 1 次
-- [ ] 路径显式传入：子 skill 执行时拿到了 pile 与产物路径，没触发它"问一次存哪"的兜底
-- [ ] 去 AI 味路由正确：成文后或外部文本要求人性化时，路由到了 `writing-humanizer` 而非当普通改写处理
+- [ ] 推荐命中正确子 skill 并停下：explore（fragments）/ exploit 论述（shape）/ exploit 叙事（beats）/ 去味（humanizer）选对，附 1 行相邻易混项区分与可复制的 `/slug` 调用语句，且未在未确认时直接开干
+- [ ] 路径显式带入：推荐语句或确认后的执行都带齐了 pile 与产物路径
+- [ ] 去 AI 味推荐正确：成文后或外部文本要求人性化时，推荐 `/writing-humanizer` 而非当普通改写处理
 - [ ] 未越界：没有新增第四阶段（去 AI 味是成文后润色，不是写作阶段），没有在编排层重述 grounding/append/模式清单等子 skill 既有机制
-- [ ] 冲突先问：`article.md` 已存在且是新一篇时，先确认覆盖/另起名，没有静默覆盖
+- [ ] 冲突先提醒：`article.md` 已存在且是新一篇时，提醒确认覆盖/另起名，没有静默覆盖
 
 ## 边界
 
