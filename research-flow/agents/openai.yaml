@@ -1,0 +1,7 @@
+interface:
+  display_name: "Research Flow"
+  short_description: "Route research and reverse work through the right evidence flow"
+  default_prompt: "Use $research-flow to choose the smallest research, acquisition, reverse-engineering, or social-media skill. Read the selected SKILL.md before executing it."
+
+policy:
+  allow_implicit_invocation: true

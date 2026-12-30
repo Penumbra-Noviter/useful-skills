@@ -49,6 +49,7 @@
 
 | Skill | 一句话用途（含触发词） |
 |---|---|
+| **engineering** | **工程域编排入口**：先判断当前阶段，再读取规划、实现、测试、评审或收尾执行器；不复制执行器手册 |
 | **implement** | **按 spec/单张 tickets 实现**：按风险选择测试、类型检查、证伪和自审 |
 | **implement-spec** | 实现整份规格，按依赖串行或隔离并行 |
 | **pr** | **写 PR 正文**：最小可视摘要 + 前后证据 + 单向/双向门判定 |
@@ -90,6 +91,7 @@
 
 | Skill | 一句话用途（含触发词） |
 |---|---|
+| **research-flow** | **调研域编排入口**：按证据目标路由全网搜索、一手来源、采集+逆向、纯逆向或社媒运营 |
 | **agent-reach** | **全网调研/搜索**任何话题；用户贴平台名或 URL（如小红书）时**必走入口** |
 | **research** | **对高信任一手来源**做调研，交给后台 agent 读、产出带引用的仓库内 markdown |
 | **fetchflow** | **采集 + 逆向编排**：按意图路由 crawl / reverse / chain 组合，Step 0 授权预检（ALLOW / CHECKPOINT / BLOCK） |
@@ -110,11 +112,11 @@
 | **to-ppt** | **演示文稿**：创建/编辑/复刻/读取/导出，每次交付 PPTD 工程目录 + 本地 .pptx（内嵌字体、fade 转场） |
 | **officecli** | **Office 文档 CLI**：创建/检查排版/校对/加图表/定向编辑/渲染 PNG，无需装 Office；与文档插件族协作（取它们的设计规格，用 officecli 执行与渲染） |
 | **writing** | **长篇写作编排入口**：查产物文件判阶段 → 路由 fragments / shape / beats，成文后可选 humanizer |
-| **writing-fragments** | 写作·**探索**：访谈式挖原始素材碎片，尚无结构（只 append 不删改） |
-| **writing-shape** | 写作·**收束**：把素材线性排成文章，逐段成文 |
-| **writing-beats** | 写作·**叙事**：把素材排成"节拍"旅程，叙事成文（与 shape 二选一，不接力） |
-| **writing-humanizer** | **去掉文本里的 AI 味**（中文 AI 味），成文后润色；默认一次改稿，要检测/指标/报告时走脚本检测 + 语义判读 + 前后复测闸门；不接管 explore/exploit |
-| **diagram-design** | **54 种示意图**（架构/架构增量/流程/时序/状态机/ER/步骤/泳道/甘特/象限/雷达/桑基/鱼骨/Wardley/服务蓝图/故事地图/事件建模/需求追溯/进度网络/包结构/程序图…）→ 内联 SVG 的独立 HTML；可导入并重绘 draw.io / Mermaid / Excalidraw / PlantUML；含 blueprint/graphite/mono-print 预设皮肤与交互探索文档模板 |
+| **writing-fragments** | 写作·**探索**：由 `writing` 按需读取，访谈式挖原始素材碎片，尚无结构（只 append 不删改） |
+| **writing-shape** | 写作·**收束**：由 `writing` 按需读取，把素材线性排成文章，逐段成文 |
+| **writing-beats** | 写作·**叙事**：由 `writing` 按需读取，把素材排成"节拍"旅程，叙事成文（与 shape 二选一，不接力） |
+| **writing-humanizer** | **去掉文本里的 AI 味**（中文 AI 味），由 `writing` 在成文后按需读取；默认一次改稿，要检测/指标/报告时走脚本检测 + 语义判读 + 前后复测闸门 |
+| **diagram-design** | **54 种示意图**，由 `finesse-ui` 按需读取（架构/架构增量/流程/时序/状态机/ER/步骤/泳道/甘特/象限/雷达/桑基/鱼骨/Wardley/服务蓝图/故事地图/事件建模/需求追溯/进度网络/包结构/程序图…）→ 内联 SVG 的独立 HTML；可导入并重绘 draw.io / Mermaid / Excalidraw / PlantUML |
 | **obsidian-vault** | **Obsidian 笔记**：搜索/创建/整理，带 wikilink 和索引笔记 |
 
 ---
@@ -124,7 +126,7 @@
 | Skill | 一句话用途（含触发词） |
 |---|---|
 | **finesse-ui** | **高质量 web 界面**：品牌页/产品页/工作流 UI/AI 助手 UI/电商/纸刊拼贴，按 register 路由，防廉价感；图表类 brief 路由到 diagram-design |
-| **zine-ui** | **照片/诗意类 brief** 的纸面材料语言（拾景纸刊）：实景拼贴/影像蒸馏/抽象记忆面板三路径 |
+| **zine-ui** | **照片/诗意类 brief**，由 `finesse-ui` 按需读取；纸面材料语言（拾景纸刊）：实景拼贴/影像蒸馏/抽象记忆面板三路径 |
 
 ---
 
@@ -153,7 +155,43 @@
 
 ---
 
-## 域 9｜插件族 —— 仓库外提供，按 `family:skill` 调用
+## 域 9｜科研与学术 —— 读论文、写论文、投稿与返修
+
+> 先走 `nature` 编排入口，再按需读取下方执行器。覆盖检索 / 精读 / 翻译 / 写作 / 润色 / 统计 / 绘图 / 投稿 / 返修 / 专利 / 实验日志。nature-skills 批次 25 个 skill + 共享包 `nature-shared`（上游 `Yuan1z0825/nature-skills`，Apache-2.0）。
+
+| Skill | 一句话用途（含触发词） |
+|---|---|
+| **nature** | **科研域编排入口**：按科研产物和阶段路由文献、论文、统计、图表、投稿、返修与实验记录执行器 |
+| **nature-academic-search** | **多源文献检索**、DOI/引用核验、**严格他引审计**、引用指标表、文献管理 |
+| **nature-downloader** | **合法获取学术全文/PDF**：图书馆入口、CARSI、开放获取、出版商接口 |
+| **nature-literature-pipeline** | **自动化文献发现管线**：每日文献推送、多源检索、六维评分、精读推送、本地归档 |
+| **nature-citation** | **Nature/CNS 系支撑文献**：claim 到来源映射，导出 ENW / RIS / Zotero RDF |
+| **nature-ref-verifier** | **参考文献多源交叉验证**：卷年冲突、作者编造、页码偏差逐字段标记 |
+| **nature-reader** | **中英文对照全文 reader**：来源锚点、图文对应、公式渲染 |
+| **nature-paper-card** | **论文精读卡 Paper Card**：01–16 节方法逻辑、证据链、结论边界、批判分析 |
+| **nature-paper-xray** | **讲透一篇论文**：还原作者真实出发点、承重设计、公式手算例子、证据边界 |
+| **nature-paper-trans** | **论文 PDF 翻译**：指定页/全文逐页生图翻译为中文图片型 PDF，保留版式 |
+| **nature-writing** | **Nature 风格论文写作**：摘要/引言/方法/结果/结论起草，论证重构，首次投稿材料 |
+| **nature-polishing** | **学术润色/翻译/精简**为 Nature 风格英文，扫描术语、单位、数值精度与声称漂移 |
+| **nature-proposal-writer** | **开题报告/研究方案/科研申请书**：proposal-first 写作状态机（frontmatter 兼容名 `researchwrite`） |
+| **nature-social-science** | **社科选题与论证**：研究问题、文献版图、证据路线、新颖性审计、过度断言自检 |
+| **nature-rockmech** | **岩石力学/采矿工程英文期刊**写作纪律覆盖层（IJRMMS / RMRE / TUST / IJMST / JRMGE） |
+| **nature-statistics** | **统计报告审查**：实验单位、重复数、p 值、多重比较、效应量、置信区间、图注统计 |
+| **nature-data** | **Data/Code Availability 与 FAIR**：数据可用性声明、仓储方案、元数据检查 |
+| **nature-figure** | **投稿级科研图**：Python/R 出图、多面板证据架构、子图对齐、PDF 文字/图形碰撞审计 |
+| **nature-gds-figure** | **GDSII 版图转三维**：可编辑 Blender 器件模型、分步工艺图、爆炸图 |
+| **nature-reviewer** | **模拟审稿**：互盲 reviewer reports、Major/Minor 意见、手稿内部一致性检查 |
+| **nature-response** | **审稿意见回复**：逐点回复、cover letter、标红稿、LaTeX 返修包一致性检查 |
+| **nature-paper2ppt** | **论文做 PPT**：中文 PPTX 文献汇报 / journal club，来源图 + 演讲者备注 |
+| **nature-image2ppt** | **图片/扫描 PDF/图片型 PPTX 转可编辑 PowerPoint**，对象级重建 + 渲染 QA |
+| **nature-paper2word** | **学术 Markdown 转 Word**：期刊/学校规范、OMML 公式、三线表、交叉引用、CSL、拼音排序 |
+| **nature-paper-to-patent** | **论文转专利**：中国发明专利草稿、权利要求书、技术交底书、专利点挖掘、查新 |
+| **nature-experiment-log** | **实验日志**：图片/语音/文字 → 带 YAML frontmatter 的 Obsidian 日志 + 原始材料归档 |
+| **nature-shared** | **共享引用支持包**（`core/`、`journal-formats/`）：被 `nature` 的子 skill 按需读取，不单独调用 |
+
+---
+
+## 域 10｜插件族 —— 仓库外提供，按 `family:skill` 调用
 
 > 不在此仓库，随宿主环境安装。9 个条目 / 6 个家族。
 
@@ -178,13 +216,16 @@
 逻辑检查 simple-logic，拆书蒸馏 cangjie-skill；
 方向不明用 product-facets、grilling 或 wayfinder。明确点名才启用 project-kickoff。
 按需整理规格 to-spec、拆票 to-tickets、补文档 doc-scaffold。
-实现用 implement 或 implement-spec，测试先行用 tdd，验证想法用 prototype。
+工程开发先走 engineering，再由它路由到 implement 或 implement-spec；测试先行用 tdd，验证想法用 prototype。
 结构设计用 codebase-design 或 domain-modeling，简化用 simplify-codebase。
 复核用 code-review，威胁建模用 threat-model，故障诊断用 diagnosing-bugs。
 按需复盘 retro、同步 neat-freak、沉淀 distill-lesson、查经验 kb-search。
 查资料 agent-reach / research，爬+逆 fetchflow（crawl / reverse 子模块），纯逆向 reverse-flow，社媒 museon-cli；
 文档 to-ppt + officecli（插件族 docx / pdf / pptx / xlsx），长文 writing（fragments→shape/beats，完稿 humanizer 去 AI 味），
 图示 diagram-design（54 型），笔记 obsidian-vault；
+学术论文先走 nature，再按需读取 academic-search / downloader / literature-pipeline / citation / ref-verifier，
+读 paper-card / paper-xray / reader / paper-trans，写 writing / polishing / proposal-writer / social-science / rockmech，
+统计 statistics / data，图 figure / gds-figure，审 reviewer / response，导出 paper2ppt / image2ppt / paper2word / paper-to-patent，日志 experiment-log（共享包 nature-shared）；
 界面 finesse-ui / zine-ui；
 手机 android-dev，浏览器 control-browser / web-gui-tester，桌面 computer-use，向导 wizard，看图 vision，网盘 quarkclouddrive；
 交接 handoff / claude-handoff，没说清 wait-what，教学 teach，考前 cram-coach，人生决策 life-decision-guide。
@@ -210,4 +251,5 @@
 | 图型 **27 → 52** | diagram-design 扩到 52 型（2026-11-24 同步 2.6.174），新增步骤/Git 分支图/单位格/箱线/SBGN/需求追溯/事件建模/进度网络/PlantUML 导入等 |
 | 图型 **52 → 54** | diagram-design 扩到 54 型（2026-12-14 同步 2.6.246），新增 packet structure / procedure chart + blueprint/graphite/mono-print 预设 + 交互探索模板 |
 | 评审轴表述更新 | code-review 现为 Standards + Spec 并行、Falsify 按编排方请求、Architecture 入 kickoff 期末审核 |
-| 新增 **域 9 插件族表** | computer-use / plugin-creator 等 9 条目单列，不混进仓库内统计 |
+| 新增 **插件族表**（当时域 9，现顺延为域 10） | computer-use / plugin-creator 等 9 条目单列，不混进仓库内统计 |
+| 新增 **域 9 科研与学术** | 2026-12-30 全量引入 nature-skills 批次 25 个 skill + 共享包 `nature-shared`（Apache-2.0）；插件族顺延为域 10 |

@@ -14,6 +14,10 @@ Before stating what a skill does or recommending a step be skipped, read that sk
 
 Recommend the smallest step that satisfies the request. Stop once the user has the answer or deliverable.
 
+For software work, use **`/engineering`** as the model-routable domain entry. It reads the smallest matching planning, implementation, verification, or closeout skill before acting.
+
+For research and external evidence work, use **`/research-flow`** unless a URL or platform name activates the mandatory **`/agent-reach`** route.
+
 - Use **`/implement`** for a clear change. Use **`/tdd`** to reproduce bugs and verify behavior. Request **`/code-review`** for independent review when the risks or user warrant it.
 - Use **`/grill-with-docs`** when decisions need discussion and documentation. Use **`/prototype`** for a specific feasibility question.
 - Use **`/to-spec`** to capture decisions, **`/to-tickets`** to coordinate separate deliverables and **`/implement-spec`** for an entire specification. Reuse existing artifacts.
@@ -101,6 +105,16 @@ Beyond the engineering flow. Ask here when the work isn't shipping application c
 - **`/officecli`**: CLI for Office documents (.docx/.xlsx/.pptx) — create, inspect, proofread, add charts, render to PNG for visual check, no Office install. Collaborates with the document plugins (below): loads their design specs, then executes and renders.
 - **`/obsidian-vault`**: search, create, and organize notes in the Obsidian vault with wikilinks and index notes.
 - **`/cangjie-skill`**: distill a book/video/podcast/course into an executable skill set (拆书/蒸馏).
+
+### Research & academic publishing (nature-skills)
+
+Use **`/nature`** as the model-routable research-domain entry. It routes to the vendored batch of 25 academic skills plus the shared reference package **`/nature-shared`** (loaded by child skills, never invoked standalone). Generic long-form writing stays with `/writing`, generic diagrams with `/diagram-design`, generic decks with `/to-ppt`.
+
+- **`/nature`**: route a scientific task by artifact and stage, then read the selected `nature-*` skill. Child skills are on-demand to keep the implicit choice surface small.
+
+- **Literature & reading**: **`/nature-academic-search`** (multi-source search, DOI/引用核验, strict citation audit), **`/nature-downloader`** (lawful full-text PDF access: library, CARSI, OA), **`/nature-literature-pipeline`** (automated literature discovery → scoring → push → archive), **`/nature-citation`** (Nature/CNS supporting references + ENW/RIS/Zotero), **`/nature-ref-verifier`** (multi-source reference verification), **`/nature-reader`** (bilingual source-anchored full-text reader), **`/nature-paper-card`** (01–16 Paper Card), **`/nature-paper-xray`** (reconstruct the authors' actual reasoning), **`/nature-paper-trans`** (page-image Chinese PDF translation).
+- **Writing & submission**: **`/nature-writing`** (draft/restructure manuscript sections and first-submission materials), **`/nature-polishing`** (academic polish/translate/tighten), **`/nature-proposal-writer`** (proposal-first 开题/研究方案/申请书; frontmatter compatibility name `researchwrite`), **`/nature-social-science`** (social-science topic/argument workbench), **`/nature-rockmech`** (rock-mechanics/mining journal overlay; not Nature-portfolio), **`/nature-statistics`** (statistical reporting audit), **`/nature-data`** (Data/Code Availability + FAIR), **`/nature-figure`** (submission-grade Python/R figures), **`/nature-gds-figure`** (GDSII → Blender device/process figures), **`/nature-reviewer`** (mock peer review), **`/nature-response`** (rebuttal/cover letter/response package).
+- **Output & archive**: **`/nature-paper2ppt`** (paper → Chinese lab-meeting PPTX), **`/nature-image2ppt`** (slide images/scans → editable PowerPoint), **`/nature-paper2word`** (Markdown → journal/school-compliant Word), **`/nature-paper-to-patent`** (paper → Chinese invention-patent draft), **`/nature-experiment-log`** (experiment log → Obsidian).
 
 ### Intel & reverse engineering
 

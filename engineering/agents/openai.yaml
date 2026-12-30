@@ -1,0 +1,7 @@
+interface:
+  display_name: "Engineering"
+  short_description: "Route software work through the smallest engineering flow"
+  default_prompt: "Use $engineering to route this software task to the smallest existing planning, implementation, verification, or closeout skill. Read the selected SKILL.md before executing it."
+
+policy:
+  allow_implicit_invocation: true

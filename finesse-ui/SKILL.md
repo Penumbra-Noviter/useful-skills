@@ -99,6 +99,8 @@ finesse runs as a full build by default, but supports **verb commands** for targ
 
 ### Routing rules
 
+When a brief routes to `zine-ui` or `diagram-design`, read that child skill's `SKILL.md` before execution. The child owns its visual register and output contract; this router supplies only the shared craft floor and routing decision.
+
 1. **First word matches a command** → load that command's reference and follow it. Everything after the command name is the target. Lay the **§5 substrate** and run the relevant **§8/§10 checks**, but skip the parts of §0–§7 that don't apply to that single action (e.g. `quieter` doesn't re-pick a soul).
 2. **First word doesn't match, but intent clearly maps to one command** ("too plain / boring" → `bolder`; "too flashy" → `quieter`; "feels generic" → `soul`; "make it pop" → `animate`; "add depth / make it 3D / tilt / parallax" → `depth`; "too sparse / too dense" → `densify`; "improve / fix this page" → `redesign`; "make it look like X / X 风格 / in the style of X" → `match`; "make it a zine / 纸刊 / 拾景 / 拼贴 / 抽象记忆面板 / photo-abstract / 把这张照片做成页面 / this photo" → `zine`; "make a diagram / architecture diagram / flowchart / sequence diagram / ER 图 / 架构图 / 流程图 / 时序图 / mermaid / drawio" → `diagram`) → route to that command and proceed as if invoked. If two fit, ask once which.
 2a. **`match` / a brief naming a known brand** ("looks like Linear", "Airbnb 风格") → look the brand up in `design-md/INDEX.md`, read its DESIGN.md, and build with it as the **locked design source** per `references/design-md.md`. Register still follows the page's job (§0.A), not the brand.

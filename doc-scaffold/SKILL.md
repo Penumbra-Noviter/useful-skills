@@ -1,6 +1,7 @@
 ---
 name: doc-scaffold
 description: 按请求建立或补全文档、登记事实来源或安装指定文档检查。普通文案和链接维护不触发脚手架。
+disable-model-invocation: true
 ---
 
 # Doc Scaffold — 文档体系脚手架

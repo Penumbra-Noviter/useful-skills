@@ -16,6 +16,8 @@
 |---|---|---|---|---|---|---|
 | cangjie-skill | vendored（官方 Release 包）+ 手工合入 main 修复 | [kangarooking/cangjie-skill](https://github.com/kangarooking/cangjie-skill) | MIT（v2.5.0 起） | 2.5.0（+main #31/#32） | 2026-12-30 | ✅ |
 | mattpocock 批次 ~46 个 skill | vendored + 逐 skill 本地定制 | [mattpocock/skills](https://github.com/mattpocock/skills)（用户 2026-08-13 确认） | 见上游 | 无版本号 | 2026-12-30 | ✅ |
+| nature-skills 批次（25 个 + nature-shared） | vendored | [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills)（用户 2026-12-30 指定） | Apache-2.0（主体；skill 自带 LICENSE / UPSTREAM-LICENSE 保留） | main @1486a1f | 2026-12-30 | ✅ |
+| nature | 自研（科研域编排层） | 无 | 仓库根 MIT | — | 2026-12-30 | — |
 | vibehub | vendored | [oil-oil/vibe-hub-skill](https://github.com/oil-oil/vibe-hub-skill) | MIT | — | 2026-12-30 | ✅（config.json 已记） |
 | zine-ui | distilled | [Zeejay0/gathered-scenes-zine-skill](https://github.com/Zeejay0/gathered-scenes-zine-skill) + photo-abstract-editorial（Codex） | personal non-commercial | 1.0.0 | 2026-12-30 | ✅ |
 | diagram-design | vendored + 本地定制层 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | 2.6.298 | 2026-12-30 | ✅ |
@@ -29,6 +31,8 @@
 | agent-reach | vendored（skill 文档层，冻结） | [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) | MIT（上游） | 15 平台（上游 16，未合并） | 2026-12-30 | ✅（已冻结，不跟随） |
 | reverse-skill（选择性吸收） | vendored(3 refs) + distilled(1) | [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) | MIT（主体；CTF 子包 GPLv3 未吸收） | v1.0.1 | 2026-12-30 | ✅ |
 | writing-humanizer | distilled + 吸收 lieflat 实测层 | [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) + [lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone) | MIT + CC BY-NC 4.0（见 §29） | — | 2026-12-30 | ✅（分源对账） |
+| engineering | 自研（工程域编排层） | 无 | 仓库根 MIT | — | 2026-12-30 | — |
+| research-flow | 自研（调研域编排层） | 无 | 仓库根 MIT | — | 2026-12-30 | — |
 | code-review（本地蒸馏补强） | distilled（补 2 机制） | [affaan-m/everything-claude-code](https://github.com/affaan-m/everything-claude-code) | MIT | — | — | ✅ |
 | simple-logic | distilled（cangjie-tools v2.5.0 生成） | 《简单的逻辑学》(D. Q. McInerny) 经 [kangarooking/cangjie-skill](https://github.com/kangarooking/cangjie-skill) 蒸馏 | 原书文本衍生 | v2.5.0（生成器） | — | — |
 | ghidra-cookbook（reverse-flow 附加吸收） | distilled | [NationalSecurityAgency/ghidra](https://github.com/NationalSecurityAgency/ghidra) | Apache-2.0 | — | — | ✅（文件头标注） |
@@ -66,7 +70,7 @@
 - **上游有、本地不引入**：in-progress 类（chief-of-staff / ea、perfect-docs、software-factory 等）
 - **本地改动保留点**：
   - `code-review`：本地深度定制版——Falsify 轴、Report credibility gate、Review-file manifest、单轴/四轴、negative checklists、falsify-pitfalls（上游为子集）
-  - `ask-matt`：9 域路由 + CONTEXT 化 + 本地流程适配
+  - `ask-matt`：10 域路由 + CONTEXT 化 + 本地流程适配
   - `domain-modeling`：术语文档统一用 `CONTEXT.md`（不用 GLOSSARY.md）
   - `setup-matt-pocock-skills`：AGENTS.md 唯一（不保留 CLAUDE.md）、CONTEXT.md、bounded context 信号
   - `setup-ts-deep-modules`：AGENTS.md 唯一
@@ -319,6 +323,19 @@
 - **许可边界（重要）**：上游 **CC BY-NC 4.0 非商用**；vendor 的脚本与规则文本**不随本仓库 MIT 授权**，商业使用需上游作者书面许可；新增文件保留上游署名；README「来源与许可」已单列
 - **证据边界**：上游语料不入库，研究数字本地不可复算；skill 内已明确不得据研究语料断言单篇或作者/模型
 - **同步方式**：上游新增或改判据时按对账流程；`detect.py` / `report.py` 上游改动优先原样合入，本地只改文档层
+
+### 30. nature-skills 批次（25 个 skill + nature-shared）— vendored
+
+- **上游**：https://github.com/Yuan1z0825/nature-skills（main 分支 `1486a1fe39fb175152ec4ee71b093bb4c26b2e41`，核对日期 2026-12-30）
+- **License**：上游根 `LICENSE` 为 **Apache-2.0**；各 skill 目录自带许可保留原位——`nature-downloader/LICENSE` (MIT, © 2026 baihe26)、`nature-image2ppt/LICENSE` (MIT, © 2026 Image2PPT contributors / ningzimu)、`nature-gds-figure/UPSTREAM-LICENSE.txt` (MIT, © 2026 czechiuu)、`nature-paper2word/UPSTREAM-LICENSE.txt` (MIT, md-to-word)。未另行添加 LICENSE 副本（与 mattpocock 批次同处置）。
+- **安装范围**：上游 `skills/` 下全部 26 个 `nature-*` 目录整目录 vendored 到库根，与上游逐文件一致（仅过滤 `__pycache__` / `.pytest_cache` / `.DS_Store` / `*.pyc` / `*.pyo`）；共 855 个文件。目录名即 slug。
+- **本地改动保留点**：新增仓库自研入口 `nature`。为 26 个子目录补 `disable-model-invocation: true`，并在 `agents/openai.yaml` 中关闭隐式调用，保留用户直接点名和 `nature` 入口按需读取的能力。`nature-shared` 继续作为依赖包，不单独调用。治理登记（README / SKILL_MAP / ask-matt / skill-ecosystem）同步维护。
+- **特殊事实**：
+  - `nature-shared` 是共享引用支持包（`core/`、`journal-formats/`），被 `nature-writing`、`nature-polishing`、`nature-response`、`nature-reader`、`nature-paper2ppt` 等以 `../nature-shared/...` 相对路径引用；必须与其他 skill 同级共存，不单独调用。
+  - `nature-rockmech` 引用 `../nature-polishing/static/fragments/...`，依赖 `nature-polishing` 同级存在。
+  - `nature-proposal-writer` 的 frontmatter `name: researchwrite` 是上游为兼容既有安装有意保留（SKILL.md 明示迁移前勿改）；目录名与路由名仍为 `nature-proposal-writer`。
+  - 部分 skill 有额外依赖（`requirements.txt`、`install.sh`、外部 CLI/服务，如 `nature-academic-search/install.sh`、`nature-downloader/requirements.txt`、`nature-image2ppt/requirements.txt`）；本库只安装文件，依赖按各 skill 的 README/SKILL.md 按需安装。
+- **同步方式**：重新 clone 上游 → 将 26 个 `nature-*` 目录整目录覆盖（同样过滤）→ 重放本地 `disable-model-invocation` 与 `allow_implicit_invocation: false` 标记 → 核对 `../nature-shared` / `nature-polishing` 相对引用与新增依赖 → 更新本文件版本与 README「来源与许可」。`nature/SKILL.md` 与路由登记独立于上游批次维护。
 
 ---
 

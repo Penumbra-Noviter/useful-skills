@@ -1,6 +1,7 @@
 ---
 name: zine-ui
 description: '照片/诗意类 brief 的纸面材料语言设计（拾景纸刊）。三路径：实景拼贴（照片为锚）/ 影像蒸馏（蒸馏掉照片）/ 抽象记忆面板（照片 + 派生抽象面板）。触发词：纸刊, zine, 拾景, 拼贴, poster, 抽象记忆面板, photo-abstract, 把这张照片做成页面, this photo, /zine。独立自 finesse-ui §11（2026-08-10），继承其 universal craft floor + cheapness blacklist + a11y 门。'
+disable-model-invocation: true
 when_to_use: >
   Fires when the brief centers on a real photograph (user-supplied or named) or uses zine vocabulary: 纸刊 · zine · 拾景 · 拼贴 · poster · 抽象记忆面板 · photo-abstract · "把这张照片做成页面" · "this photo". A photographic/poetic brief that finesse-ui routes here lands on this skill as the complete implementation. If a finesse-ui craft flow is also loaded, follow this skill for the page's design (the register replaces finesse's soul + hero-engine pair) and finesse for the shared craft floor / blacklist / a11y full lists.
 version: 1.0.0

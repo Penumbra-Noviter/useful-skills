@@ -1,0 +1,7 @@
+interface:
+  display_name: "Finesse UI"
+  short_description: "Route high-craft interface and visual briefs"
+  default_prompt: "Use $finesse-ui to select the right UI register. Route photographic briefs to zine-ui and diagram briefs to diagram-design, reading the selected SKILL.md before execution."
+
+policy:
+  allow_implicit_invocation: true

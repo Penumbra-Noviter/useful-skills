@@ -5,6 +5,19 @@
 > dao 三件套与下面的同构 skill 同处一库，无物理分仓。
 > 本文与 `SKILL_MAP.md`、`README.md`、`ask-matt` 用于导航。执行条件以各技能当前入口为准。
 
+## 调用分层约定
+
+本库保持顶层目录平铺，以兼容宿主的 skill 发现机制。分类通过编排入口、路由契约和调用标记表达，不通过搬动目录表达。
+
+| 层 | 作用 | 调用策略 |
+|---|---|---|
+| 域编排入口 | 接住一类任务，判断阶段并选择执行器 | 保持模型可调用，描述只写触发面和边界 |
+| 细分执行器 | 完成一个阶段或一种产物 | 由入口按需读取，只有存在独立高信号触发时才保留模型调用 |
+| 交叉底层能力 | 供多个入口复用的术语、诊断和安全检查 | 保持模型可调用，避免复制到各入口 |
+| 资源与外部插件 | 参考资料、脚本、插件族或宿主能力 | 不进入顶层自动路由列表 |
+
+`disable-model-invocation: true` 只用于已有明确入口的细分执行器。编排入口选中它以后，必须读取对应 `SKILL.md`，不能依赖它出现在隐式调用列表中。这样才能实现渐进式披露，同时保留用户直接点名执行器的能力。
+
 ## 一、dao 三件套（skill 领域的元编排，2026-08-27）
 
 ### 分层架构
@@ -37,6 +50,8 @@ dao-skill（元设计器/生命周期管理层）
 | 根问题分析、评估、进化、吸收外部方法论 | **dao-skill** | 用户说"评估/进化/吸收" |
 | 写具体 skill 文件（SKILL.md + 结构 + 原理） | **skill-authoring** | dao-skill 的 Mode C/D/E 路由，或用户直接说"写个 skill" |
 | 从书/长视频/播客/课程蒸馏出一组 skill | **cangjie-skill** | dao-skill 的 Mode F 吸收外部方法论时路由，或用户直接说"拆书/蒸馏" |
+
+调用策略保持两个必要例外。`dao-skill` 是模型可调用的 skill 生态入口。`skill-authoring` 继续保持模型可调用，因为 dao-skill 的文件生产契约要求它参与实际写作与打包。`cangjie-skill` 也保留独立模型触发，因为“拆书/蒸馏”本身是稳定且高信号的任务入口。其它由它们生成或读取的资源不进入顶层隐式选择面。
 
 ### 安装位置
 
@@ -71,12 +86,28 @@ dao-skill（元设计器/生命周期管理层）
 **project-kickoff（按风险编排）**
 - 仅在用户明确点名时启用，从已有进度续接。阶段选择、隔离与验证见 [技能入口](project-kickoff/SKILL.md)。
 
+**engineering（工程域编排入口）**
+- 定位：接住软件开发任务，按当前阶段路由到规划、实现、测试、评审、冲突处理和收尾执行器。
+- 调用策略：模型可调用。`code-review`、`doc-scaffold`、`git-guardrails-claude-code`、`migrate-to-shoehorn`、`pr`、`prototype`、`resolving-merge-conflicts`、`scaffold-exercises`、`tdd` 作为细分执行器按需读取，减少常驻选择面。
+- 边界：调研走 `agent-reach` / `research`，长篇写作走 `writing`，UI 走 `finesse-ui`，skill 生态治理走 `dao-skill`。
+
+**research-flow（调研域编排入口）**
+- 定位：接住调研、外部证据、目标数据、样本分析和社媒运营请求，先判断证据目标，再选择执行器。
+- 调用策略：模型可调用。`research`、`fetchflow`、`reverse-flow`、`museon-cli` 按需读取。`agent-reach` 保留模型可调用，因为 URL 或平台名出现时它是强制入口。
+- 边界：长篇写作走 `writing`，UI 走 `finesse-ui`，skill 生态治理走 `dao-skill`。
+
 **finesse-ui（UI 域路由入口）**
 - 定位：高端 Web 界面 skill 入口，按 register 路由
 - 路由契约（§0.A）：brand（设计即产品）/ product（产品 UI，再分 dashboard/analytics、workflow、AI assistant 三 sub-register）/ zine / diagram 四 register；
   - 纸刊/拼贴/照片类 brief → 路由到独立 **`zine-ui`** skill（实景拼贴/影像蒸馏/抽象记忆面板三路径）
   - 架构图/流程图/时序图/ER 图等 → 路由到独立 **`diagram-design`** skill（**54 图型**，含架构增量/轴测/桑基/鱼骨/Wardley/服务蓝图/故事地图/包结构/程序图；draw.io/Mermaid/Excalidraw 导入；HTML/SVG/PNG 导出）
+- 调用策略：模型可调用。`zine-ui` 与 `diagram-design` 作为视觉执行器按需读取。
 - 继承契约：zine-ui 与 diagram-design 继承 finesse 的 craft floor + cheapness blacklist + a11y 门（全表在 finesse `references/design-dna.md` §1 与 `references/anti-cheap.md`）；无跨 register 继承（dashboard 不是品牌页加图表）
+
+**nature（科研域编排入口）**
+- 定位：接住文献、论文、统计、图表、投稿、返修、专利和实验记录请求，按科研产物与阶段路由到 `nature-*` 执行器。
+- 调用策略：模型可调用。全部子 skill 按需读取，`nature-shared` 只作为共享引用包加载，不作为用户工作流入口。
+- 边界：通用长篇写作走 `writing`，通用调研走 `research-flow`，通用图示走 `diagram-design`，skill 生态治理走 `dao-skill`。
 
 ### 第二层 · skill 内子智能体分派（编排但不跨命名 skill）
 
@@ -96,13 +127,21 @@ dao-skill（元设计器/生命周期管理层）
 - **grilling 原语 + 包装**：`grilling`（访谈原语，无包装）→ `grill-me`（无状态包装，无工作目录时）/ `grill-with-docs`（留 CONTEXT.md + ADR 纸面痕迹，有工作目录时）/ `loop-me`（限定本工作区内的工作流 spec 访谈）；triage / wayfinder / improve-codebase-architecture 内部也消费 grilling 原语
 - **知识闭环双半环**：`kb-search`（读取：报错/写测试前/重构前查既有经验，只读）↔ `distill-lesson`（写入：把本次教训蒸馏成 Obsidian 原子笔记）
 
+### 科研与学术批次（nature-skills，2026-12-30 入库）
+
+- 顶层入口 `nature` 负责按科研产物和阶段路由。25 个独立 skill + 共享引用包 `nature-shared` 保持顶层平铺，以兼容宿主发现机制；子 skill 由 `nature` 按需读取。
+- 调用策略：`nature` 保持模型可调用。所有 `nature-*` 子 skill 采用 `disable-model-invocation: true` 与 `allow_implicit_invocation: false`，用户仍可直接点名，入口路由时读取对应 `SKILL.md`。`nature-shared` 是依赖包，不作为用户工作流入口。
+- 共享依赖：各 skill 以 `../nature-shared/...` 引用共享包，`nature-rockmech` 另引用 `../nature-polishing/...`——这些目录必须同级共存，不可单独搬运或删除。
+- 边界：通用长篇写作仍归 `writing` 三件套 + `writing-humanizer`；通用演示归 `to-ppt`；通用图示归 `diagram-design`。学术论文/文献/投稿/返修走 nature 系列。
+- 来源与许可：vendored 自 `Yuan1z0825/nature-skills`（Apache-2.0 主体），见 `PROVENANCE.md` §30。
+
 ## 三、治理文档与门禁（2026-10-23 新增）
 
 ### 入库边界
 
 | 文件 | 是否入库 | 说明 |
 |---|---|---|
-| `README.md` | 入库 | 对外介绍 + 9 域 skill 表 + 编排架构 + 来源许可 |
+| `README.md` | 入库 | 对外介绍 + 10 域 skill 表 + 编排架构 + 来源许可 |
 | `PROVENANCE.md` | 入库 | 全库来源登记（vendored / distilled / 自研 / 封装判定、上游 URL、本地改动点、同步流程）；改 skill 前先查它 |
 | `SKILL_MAP.md`（本文档同目录） | 入库 | 功能反向检索表（"要做的事 → 用哪个 skill"），含触发词 |
 | `skill-ecosystem.md` | 入库 | 本文档：生态分工与编排层级记录 |
@@ -118,7 +157,7 @@ dao-skill（元设计器/生命周期管理层）
 
 | 维度 | dao 三件套 | 同构 skill |
 |---|---|---|
-| 编排作用域 | skill 领域（元设计器 → 执行器） | 全库工程流（ask-matt）/ 采集逆向（fetchflow）/ 工程流程（project-kickoff）/ UI 域（finesse-ui） |
+| 编排作用域 | skill 领域（元设计器 → 执行器） | 全库工程流（ask-matt）/ 工程域（engineering）/ 调研域（research-flow）/ 采集逆向（fetchflow）/ 工程流程（project-kickoff）/ UI 域（finesse-ui）/ 写作域（writing）/ 科研域（nature） |
 | 编排机制 | 命名 skill 路由（dao → skill-authoring / cangjie） | 命名 skill 路由（fetchflow → crawl4ai+reverse-flow；finesse-ui → zine-ui+diagram-design）；writing 薄路由（→ fragments/shape/beats/humanizer）；或子智能体分派（project-kickoff / implement-spec / code-review / wayfinder） |
 | 分工层级 | 元设计器 → 执行器（创作/蒸馏） | 路由器 → 执行器（同）；原语 → 包装（grilling；writing explore/exploit；kb-search/distill-lesson 读写双半环） |
 | 编排范围 | 设计与写作 | 按具体技能请求选择阶段，委托和并行另看授权及隔离条件 |

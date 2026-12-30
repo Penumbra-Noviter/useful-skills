@@ -1,6 +1,7 @@
 ---
 name: code-review
 description: "Review a branch, PR, work in progress or changes since a fixed point. Select review axes by risk. Support focused and independent reviews."
+disable-model-invocation: true
 ---
 
 ## Axis selection (单轴)

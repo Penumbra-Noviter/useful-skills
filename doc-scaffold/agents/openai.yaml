@@ -1,0 +1,6 @@
+interface:
+  display_name: "Doc Scaffold"
+  short_description: "Fill requested documentation gaps"
+
+policy:
+  allow_implicit_invocation: false

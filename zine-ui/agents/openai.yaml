@@ -1,0 +1,6 @@
+interface:
+  display_name: "Zine UI"
+  short_description: "Create photo-led paper and zine interfaces"
+
+policy:
+  allow_implicit_invocation: false

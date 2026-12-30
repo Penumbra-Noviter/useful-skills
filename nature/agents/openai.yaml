@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nature Research"
+  short_description: "Route scientific research work through the Nature skill domain"
+  default_prompt: "Use $nature to route this research task to the smallest nature-* skill. Read the selected SKILL.md before execution and load only the references required by that child workflow."
+
+policy:
+  allow_implicit_invocation: true

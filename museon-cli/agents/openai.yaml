@@ -1,0 +1,6 @@
+interface:
+  display_name: "Museon CLI"
+  short_description: "Run authorized social-media research and operations"
+
+policy:
+  allow_implicit_invocation: false

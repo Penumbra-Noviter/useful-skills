@@ -1,0 +1,6 @@
+interface:
+  display_name: "FetchFlow"
+  short_description: "Coordinate acquisition and reverse workflows"
+
+policy:
+  allow_implicit_invocation: false
