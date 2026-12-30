@@ -130,7 +130,6 @@ Beyond the engineering flow. Ask here when the work isn't shipping application c
 
 - **`/setup-matt-pocock-skills`** configures integrations on request.
 - **`/project-kickoff`** coordinates the stages needed for the current risk and scope. Only invoke when explicitly named.
-- **`/setup-pre-commit`**: Husky + lint-staged (Prettier), typecheck, and tests on commit.
 - **`/doc-scaffold`** fills requested documentation gaps. Hook installation requires a separate need and authorization.
 - **`/setup-ts-deep-modules`**: wire dependency-cruiser so each package is a deep module; implementation reaches main through entry-point files.
 - **`/migrate-to-shoehorn`**: migrate test `as` assertions to @total-typescript/shoehorn.

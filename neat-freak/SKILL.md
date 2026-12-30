@@ -3,7 +3,7 @@ name: neat-freak
 description: 'Reconcile requested project documentation, rules, memory or release state with evidence. Use for neat-freak, 洁癖, /neat or explicit closeout requests. A handoff alone does not request a full audit.'
 compatibility: Requires filesystem read access. Writes and destructive actions follow the active agent, workspace, and user authorization rules. Git and rg improve verification; scripts/audit-inventory.sh needs Bash — without it, do the equivalent checks manually. Works on any Agent Skills platform.
 metadata:
-  version: "4.0.0-zh"
+  version: "4.0.1-zh"
   category: knowledge-governance
 disable-model-invocation: true
 ---
@@ -84,11 +84,13 @@ disable-model-invocation: true
 ### 0. 发现平台、规则和体量
 
 - 完整读取当前 skill、本项目和上级作用域中实际生效的规则文件。
-- 先运行只读盘点：`bash scripts/audit-inventory.sh <project-root>`；脚本不可用时做等价检查。
+- 先运行只读盘点：`bash scripts/audit-inventory.sh <project-root>`；已有等效清单可复用，没有 Bash 就用现有工具核对。脚本只读，标出软链/断链，不跟进目录链接，跳过依赖、构建与缓存目录。
 - 记录规则文件、Markdown 清单、软链状态、Git/worktree 状态和关键文件体量。
 - 使用 [references/agent-paths.md](references/agent-paths.md) 的平台专属预算；未列出的平台按其中的三分法探测归类，不能把 Claude 自动记忆和 Codex 项目指令/生成记忆当成同一种文件。
 
 「全量盘点」不等于把大型仓库每篇文档都塞进上下文：机械枚举全部文件，先读 README、规则、文档索引和与本次变更命中的文档；只有仓库很小、索引缺失、发现矛盾或用户明确要求 exhaustive audit 时才逐篇全文读取。
+
+脚本按路径标出的分类（规则 / 文档 / 归档 / 样例）只供筛选：按实际加载入口和适用目录判断生效范围；历史资料与测试样例按需查看，不作为现行指令。链接先核对真实路径与读取权限；同一范围指向同一内容只读一次并保留各入口，不同范围的同文规则分别核对。
 
 ### 1. 建立现役事实矩阵
 

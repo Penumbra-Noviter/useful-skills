@@ -54,7 +54,6 @@
 | **pr** | **写 PR 正文**：最小可视摘要 + 前后证据 + 单向/双向门判定 |
 | **tdd** | **测试驱动开发**：先写失败测试 → 再实现 → 重构（red-green-refactor） |
 | **prototype** | **一次性原型**回答设计问题（LOGIC 逻辑 or UI 分支），答完即弃、答案折回正式代码 |
-| **setup-pre-commit** | **配 Husky pre-commit**：提交前自动格式化（lint-staged/Prettier）+ 类型检查 + 跑测试 |
 | **setup-ts-deep-modules** | **给 TS 仓库接线 dependency-cruiser**，让每个包成为深模块（实现藏在子目录，只经入口文件可达） |
 | **setup-matt-pocock-skills** | 按需设置追踪器、标签和文档布局 |
 | **migrate-to-shoehorn** | 测试文件里**把 `as` 断言迁移到 @total-typescript/shoehorn** |

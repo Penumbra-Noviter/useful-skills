@@ -54,7 +54,6 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 | `pr` | PR 正文模板：最小可视摘要 + 前后证据 + 单向/双向门 |
 | `tdd` | 测试驱动开发（red-green-refactor） |
 | `prototype` | 一次性原型回答设计问题，答完即弃 |
-| `setup-pre-commit` | Husky pre-commit：格式化 + 类型检查 + 测试 |
 | `setup-ts-deep-modules` | 给 TS 仓库接线 dependency-cruiser 深模块约束 |
 | `setup-matt-pocock-skills` | 按需配置追踪器、标签或文档布局 |
 | `migrate-to-shoehorn` | 测试里 `as` 断言迁移到 @total-typescript/shoehorn |
