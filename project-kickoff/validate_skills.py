@@ -271,6 +271,34 @@ def check_constant_definitions(corpus: dict[str, str]) -> list[str]:
     return errors
 
 
+#: 不可减免的工序结构：这些标记被删/改名 = 模型可重新把流程读成"可选"。
+#: 2026-12-31 事故后加入：此前删掉硬规则、把「全自动」改回「直接推进」也不会变红。
+NON_NEGOTIABLE_MARKERS: dict[str, tuple[str, ...]] = {
+    "SKILL.md": (
+        "硬规则（阻断式", "全自动", "确认节奏", "批次清单",
+        "首个实现 commit", "范围收缩",
+    ),
+    "references/preflight.md": ("## 路由判据", "## 批次清单"),
+    "references/review-and-build.md": ("独立复核的触发", "工序三问"),
+    "references/closeout.md": ("check-manifest.py", "工序证据"),
+    "QUICKREF.md": ("没有清单 = 没有完成门",),
+}
+
+
+def check_non_negotiable(corpus: dict[str, str]) -> list[str]:
+    """工序硬规则结构检查：关键标记缺失 = 流程又变成可跳过。"""
+    errors: list[str] = []
+    for rel, markers in NON_NEGOTIABLE_MARKERS.items():
+        text = corpus.get(rel)
+        if text is None:
+            errors.append(f"硬规则结构缺失：语料里没有 {rel}")
+            continue
+        for marker in markers:
+            if marker not in text:
+                errors.append(f"硬规则结构缺失：{rel} 缺少「{marker}」")
+    return errors
+
+
 def check_cross_references(corpus: dict[str, str]) -> list[str]:
     """交叉引用完整性检查（本文件内 + 跨文件）。"""
     errors: list[str] = []
@@ -451,6 +479,7 @@ def main() -> int:
     errors.extend(check_constant_pairs(corpus))
     errors.extend(check_constant_definitions(corpus))
     errors.extend(check_cross_references(corpus))
+    errors.extend(check_non_negotiable(corpus))
     echo_errors, echo_notes = check_echo_contracts(corpus)
     errors.extend(echo_errors)
     notes.extend(echo_notes)

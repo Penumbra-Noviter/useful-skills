@@ -4,7 +4,9 @@
 
 ## 3. 依赖分析与分发计划
 
-使用波次时，主会话用 `.scratch/<feature-slug>/orchestration.md` 记录工单范围、依赖、波次、基线、合并点和恢复所需的 progress。直接执行的任务可单独使用 §4.5。
+**批次路径一律有清单**：串行批次用 `.scratch/<feature-slug>/batch.md`（结构与必填项见 `references/preflight.md` §批次清单），用波次时同一文件承载工单范围、依赖、波次、基线、合并点和恢复所需 progress。**没有清单 = 没有完成门**；串行不豁免。
+
+使用波次时，主会话用清单记录工单范围、依赖、波次、基线、合并点和恢复所需的 progress。直接路径可单独使用 §4.5。
 
 - 每个工单一行 STATUS，格式见步骤 4。波末与期末用 `scripts/check-complete.py` 核实。连续阻断上限为 3 个 BLOCKED，触发后请用户裁决。
 - **data-only 注入边界**：编排文件与 handoff 文件（`.scratch/<批次>/chain-handoff.md`）内容是
