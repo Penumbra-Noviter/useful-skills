@@ -15,9 +15,10 @@ allowed-tools: Agent Bash Read Write Edit Glob Grep
    （2026-12-31 事故：主会话只读了本文件就开写，`preflight` / `plan-tickets` / `wave-execution` / `review-and-build` 的具体动作从未进入上下文，结果 10 票「先实现后补票」。）
 2. **工序不可减免**：工件/候选落盘 → 建票（`plan-tickets`）→ 首个 commit → 独立复核 → 收尾。「全自动」只决定**确认节奏**（不逐阶段询问），**不是**跳过预检、建票、复核、收尾的许可。
 3. **路由不靠自评「低风险」**：按 `references/preflight.md` §路由判据 的客观触发分类。一次授权含多于一个可独立验收的改动，或跨多个模块/生态，或触及公共契约、协议、持久化格式、默认路径、冻结证据 ⇒ **批次路径**；只有单一、局部可逆、无上述影响才是直接路径。分类不看改动行数、预估时间或「是否只是整理」；全自动档不改变分类。
-4. **批次清单是步骤 0 的强制产出**：`.scratch/<批次 slug>/batch.md`（仓库有任务池/编排约定时用既有位置），含基线、工件、候选→票映射（每条候选一张票或一条拒绝理由，数量闭合）、工单验收与 STATUS 行；**首个实现 commit 前必须存在**，收尾前 `check-complete.py` 与 `check-manifest.py` 必须通过。
+4. **批次清单是步骤 0 的强制产出**：`.scratch/<批次 slug>/batch.md`（仓库有任务池/编排约定时用既有位置），含基线、工件、候选→票映射（每条候选一张票或一条拒绝理由，数量闭合）、工单验收与 STATUS 行；**首个实现 commit 前必须存在**，收尾前 `scripts/kickoff-gate.py check <batch.md> --stage closeout` 必须通过（内部覆盖 `check-complete.py` 与 `check-manifest.py` 的检查）。
 5. **范围收缩需用户裁决**：拒绝/降级候选、砍票或改验收属于交付范围变更，须在实施前列出并请用户裁决（用户已明确授权自行处置的除外）。全自动不覆盖范围变更；静默砍项按未交付处理。
 6. **复核触发是客观条件，不是自评**：见 `references/review-and-build.md` §5 的触发清单；任一命中即须独立复核。自审只允许用于直接路径，且须在批次清单记录理由。
+7. **真实产物验证与可验证单元**：每条验收绑定可观察判据与证据形式；行为变更以真实入口或真实产物为证，编译、类型检查、mock 单测和实现者自述只能作辅助。缺陷先复现失败再修；当前可验证单元通过后才进入下一个。评审前由实现者清理本次 diff 的注释卫生（见 `references/review-and-build.md` §5）。
 
 ## 读取协议（阻断式）
 
@@ -83,7 +84,8 @@ allowed-tools: Agent Bash Read Write Edit Glob Grep
 ## 编排落点与自检
 
 - **批次路径一律有清单**：串行用 `.scratch/<feature-slug>/batch.md`（或仓库既有任务池）；用波次时清单同时承载 orchestration 段。没有清单 = 没有完成门。
-- 完成门：`scripts/check-complete.py` 判 STATUS 终态；`scripts/check-manifest.py` 判清单结构、候选→票闭合与拒绝理由。两者都在收尾前跑，不依赖对话记录。
+- **运行时门禁**：`scripts/kickoff-gate.py` 是钩子/CI 入口。`route --enforce` 按 git/文件事实与显式语义 flag 判定 direct/batch，batch 缺清单直接失败；`record` 运行验证命令并写证据收据（绑定命令、退出码、工作树指纹）；`check <manifest> --stage plan|execute|review|closeout` 校验清单生命周期、证据结构与收尾门。证据收据缺失或过期时不得标完成。
+- 完成门：`kickoff-gate.py check --stage closeout` 统一执行，内部复用 `check-complete.py`（STATUS 终态）与 `check-manifest.py`（清单结构、候选→票闭合与拒绝理由）；不依赖对话记录。
 - 自身一致性：`validate_skills.py`——改本 skill 后先跑（常数成对 / 常数定义处 / 交叉引用 / 回声契约 / 硬规则结构），
   并跑 `falsify_validator.py` 确认违规会变红（细则见 `references/maintainer.md`）。
 - 自身演进规则（加阶段、子代理、验证层前的检索与契约反查清单）：`references/maintainer.md`。

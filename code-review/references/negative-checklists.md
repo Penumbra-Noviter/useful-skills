@@ -5,17 +5,20 @@ Report credibility gate 的通用假阳性跳过清单**之上**叠加：命中�
 给出具体反证（证明该排除不适用），否则不得上报。
 
 **读取契约**：由编排者按 diff 语言解析出对应节，随子代理 brief 一并下发。当前覆盖
-Python / TS·JS / Go 三节。意图与结构提炼自 alibaba/open-code-review 的
+Python / TS·JS / Go / Rust 四节。意图与结构提炼自 alibaba/open-code-review 的
 `internal/config/rules/rule_docs/`（Apache-2.0），按本项目口径精简——它是一部
 「检查表 + 排除表」，剔除排除表后失去 precision 保护，本文件只保留排除表这半边。
 
-**未覆盖语言的降级规则**：diff 语言不在本文件三节内（Java、Rust、shell、C# 等）时，
+**未覆盖语言的降级规则**：diff 语言不在本文件四节内（Java、shell、C# 等）时，
 子代理只用 code-review skill 的通用假阳性跳过清单，不编造本文件的语言特定排除项，
 并在覆盖表备注中显式声明「无语言专属清单，走通用 gate」。这是设计行为，不是遗漏。
+新增语言节只从上游 `rule_docs/<lang>.md` 的排除半边提炼；不得把通用 gate 的条目
+改写成某语言的专属豁免。
 
 **维护约定（防双源漂移）**：每条排除的阳性检项本体在 OCR 规则文档（外部上游），
 本文件是面向本项目子代理的精简副本；新增语言节时对照上游 `rule_docs/<lang>.md`
-提炼。上游更新优先，本文件按需对齐，不逐字同步。
+提炼。上游更新优先，本文件按需对齐，不逐字同步。Rust 节来源上游 `rust.md`
+（SHA `9d83a319…`，2026-12-31 补入）；标「项目经验」的是本地补充。
 
 ---
 
@@ -128,6 +131,83 @@ Python / TS·JS / Go 三节。意图与结构提炼自 alibaba/open-code-review 
   **不报**：`gofmt`/`go vet`/Staticcheck/linters/编译器已强制的事项（格式、导入序、
   命名偏好、简化）绝不作为阻断发现；不要求基于时序的 flaky 竞态测试——只对
   具体的正确性/并发/错误/边界失败模式建议确定性测试。
+
+---
+
+## Rust
+
+> 总原则：precision over recall。只报变更代码及其可达上下文里可能真实的缺陷；
+> 正确性/健全性/安全发现视为阻断，纯风格建议非阻断。先用 `file_read` / `code_search`
+> 确认调用点、trait 实现、所有权、同步与输入边界，再报非局部结论；不得仅凭函数名或
+> crate import 推断并发、panic 可达、攻击者可控或生命周期不健全。
+>
+> 来源：上游 `rule_docs/rust.md`（`9d83a319…`）的原则/阳性项 + 本地提炼的排除边界；
+> 标「项目经验」的为本地补充。`rustc` / 借用检查 / `cargo clippy` / `rustfmt` 已可靠
+> 确定的事项默认不报，除非 diff 给出它们不会表达的具体运行时后果。
+
+- **所有权、借用与生命周期**：返回越界引用、借用逃逸有效作用域、使 API 不健全或不可用
+  的生命周期关系；为绕过借用而引入的 `RefCell`/`Cell`/`Mutex` 内部可变性；
+  `Rc<RefCell<T>>`/`Arc<Mutex<T>>` 的所有权环未用 `Weak` 打断。
+  **不报**：借用检查器已拒绝的代码（不会编译，不是评审发现）；为满足 API 所有权或
+  `'static` 约束所必需、且值小/`Copy`/在冷路径的 `clone()`；内部可变性确有共享修改
+  需求且作用域受限；无环的 `Rc`/`Arc` 图。
+- **错误处理与 panic**：生产/库路径上 `unwrap()`/`expect()`/`panic!`/`todo!()`/
+  `unimplemented!()`，而失败可恢复或可用 `Result` 传播；过早把错误转成字符串或丢弃
+  context；忽略 `Result`/`Option` 或映射成误导默认值；公共 API 对普通非法输入 panic
+  而非返回 typed error。
+  **不报**：`#[cfg(test)]`/`tests/` 内的断言式 `unwrap`；启动期不可恢复的配置错误且已在
+  文档声明；紧邻的显式不变量守卫或 `match` 已排除 `None`/`Err`（需在 diff 可见）；
+  `expect`/`panic!` 带可诊断消息且失败即编程错误（不是外部输入）。「项目经验」
+- **unsafe 边界**：`unsafe` 块范围过宽或把多个不相关不变量藏在一处；缺少或过期的
+  `// SAFETY:` 理由；裸指针解引用未证明有效/对齐/初始化/别名/生命周期；FFI 未校验空指针、
+  缓冲长度、所有权转移、字符串编码、分配器兼容；`static mut`、未经检查的 `transmute`、
+  `MaybeUninit`、`mem::zeroed`、手工 drop 无文档化不变量。
+  **不报**：有 `// SAFETY:` 且不变量与 diff 一致、封装在窄 helper 内；FFI 边界已按文档
+  校验且有证据；安全封装只是转调已审计 crate（不要求重复证明）。「项目经验」
+- **并发与共享状态**：`Mutex`/`RwLock`/`RefCell` guard 持有超过必要范围，尤其跨用户代码或
+  可能阻塞的调用；同步锁跨 `.await`；async 任务内直接阻塞 I/O/sleep/CPU 重活；共享状态/
+  缓存初始化/文件创建/原子量的 check-then-act 竞态；原子序过弱或过强到掩盖同步契约；
+  `unsafe impl Send/Sync` 未证明全部内含状态线程安全。
+  **不报**：无 `.await`/无线程共享证据（先看调用点与 runtime）；单线程 runtime 或
+  `LocalSet` 内的同步锁；guard 在语句末即 drop、未跨调用；`Relaxed` 仅用于统计计数/
+  无跨线程同步语义且有注释；不共享的类型不要求 `Send`/`Sync` 证明。
+- **async 与取消安全**：`JoinHandle` 被丢弃而失败/取消/关闭仍需观察；future 在部分写、
+  取锁、事务、资源清理处不取消安全；请求/工作路径用同步文件/网络/进程 API 阻塞 runtime；
+  重试循环无退避/超时/取消传播/次数上限。
+  **不报**：明确的 fire-and-forget 守护任务且生命周期/关闭语义已定义；测试/基准中的
+  `block_on` 或同步 I/O；有界且小于 runtime 调度粒度的少量同步工作（需规模证据）。
+  「项目经验」
+- **集合、迭代器与性能**：热路径重复 `String`/`format!`/`collect()`/`to_vec()` 而借用或
+  流式足够；迭代器链密到掩盖错误处理或副作用；已知规模却不预分配；嵌套循环 O(n²) 而
+  `HashMap`/`HashSet`/排序/索引可明显降复杂度。
+  **不报**：冷路径/一次性 CLI/测试/构建脚本；规模有界且很小；`collect()` 是 API 返回形状
+  所需；先确认调用在热路径与规模，非热路径的分配建议是噪音。
+- **类型与 API 设计**：可用 enum/newtype/typed ID 表达的状态却用 bool/string/整数；
+  可复用 API 未用 `From`/`TryFrom`/`AsRef`/`Borrow`/`IntoIterator`；公共类型/错误的命名、
+  可见性、derive、文档不适合 crate 边界；公共 API 暴露具体集合/同步类型而 slice/iterator/
+  trait 可保持灵活性。
+  **不报**：对外协议/JSON/CSV 形状固定的 DTO（改 enum 会破坏兼容）；短生命周期局部变量；
+  已有 newtype 封装且 diff 未触及；仓库约定优先于本清单。「项目经验」
+- **宏与元编程**：只对 diff 实际定义的 `macro_rules!`/过程宏报。`$x:expr` 在同一次展开里
+  插值多次导致副作用重跑；导出/公共宏引用项未加 `$crate::`；`$t:tt` 重发射未加括号而改变
+  优先级（仅 `tt`；`:expr` 与整段展开本身是一个完整表达式）；过程宏对畸形输入
+  `unwrap`/`expect`/`panic` 而非 `syn::Error`/`compile_error!`；依赖调用点作用域名字或
+  同模块多次调用即冲突的卫生假设。
+  **不报**：普通宏调用（只有定义才报）；`$crate::` 已用、`tt` 已加括号、过程宏已返回
+  spanned error；测试专用宏的简化断言。
+- **安全敏感代码**：路径/URL/命令/SQL/序列化输入未校验；shell/SQL 字符串拼接；日志泄露
+  secret/token/凭据/私钥/PII；整数转换、字节切片、长度算术的溢出/截断/UTF-8 边界；
+  加密/随机/认证/授权用自研实现而非经审计 crate。
+  **不报**：输入是可信常量或已由上层 canonicalize+校验（需证据）；测试/基准中的伪密钥；
+  非安全用途的 `rand`（模拟/采样/负载均衡）；输出非 HTML 的模板/转义。「项目经验」
+- **拼写与命名**：只在**声明处**报类型/函数/变量/枚举变体/trait/模块名的拼写错误；
+  log/panic/错误/公共诊断串中影响可读性的拼写。
+  **不报**：调用点拼写；第三方 crate/API 名称；协议字段名与逐字契约串（改了就是行为
+  差异）；历史遗留且 diff 未触动的标识符。
+- **工具已覆盖**：`rustc`/借用检查/`cargo clippy`/`rustfmt` 能可靠确定的格式、导入序、
+  命名偏好、简化与 lint。
+  **不报**：这些工具已强制的事项，除非 diff 给出它们不会表达的具体运行时后果
+  （例如可达 `unwrap` panic、锁跨 `.await`、溢出边界）。
 
 ---
 

@@ -69,6 +69,15 @@ def _without_status_lines(section: str) -> str:
     return "\n".join(lines).strip()
 
 
+_PLACEHOLDER = "（收尾回填）"
+
+
+def _validation_filled(section: str) -> bool:
+    """验证段是否真的回填（占位符不算）。"""
+    body = _without_status_lines(section)
+    return bool(body) and _PLACEHOLDER not in body
+
+
 def parse_candidate_rows(section: str) -> tuple[list[tuple[str, str]], list[str]]:
     """解析候选→票行；返回 ([(候选id, 处置文本)], 结构错误)。"""
     rows: list[tuple[str, str]] = []
@@ -167,7 +176,7 @@ def check_manifest(text: str, *, final: bool = False) -> list[str]:
         errors.append(f"工单 {tid} 没有对应候选（候选→票不闭合）")
 
     if final:
-        if "验证" in sections and not _without_status_lines(sections["验证"]):
+        if "验证" in sections and not _validation_filled(sections["验证"]):
             errors.append("收尾模式要求「## 验证」已回填（复核结论/命令与结果/未验证项）")
         try:
             cp = _load_check_complete()
@@ -230,6 +239,7 @@ def _self_test() -> int:
         ("候选与工单不闭合", lambda t: t.replace("- T-9002：对照矩阵 N 格全过\n", ""), False, False),
         ("收尾有非终态", lambda t: final_good.replace("STATUS: DONE T-9002", "STATUS: BLOCKED T-9002"), True, False),
         ("收尾缺验证回填", lambda t: final_good.replace("独立复核 0C/0I；`gate --full` 15/15；未跑 e2e（无 GPU）", ""), True, False),
+        ("收尾验证仍为占位符", lambda t: final_good.replace("独立复核 0C/0I；`gate --full` 15/15；未跑 e2e（无 GPU）", "（收尾回填）"), True, False),
     ]
     failed = 0
     for label, text, final, want_ok in cases:

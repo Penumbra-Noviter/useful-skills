@@ -276,12 +276,13 @@ def check_constant_definitions(corpus: dict[str, str]) -> list[str]:
 NON_NEGOTIABLE_MARKERS: dict[str, tuple[str, ...]] = {
     "SKILL.md": (
         "硬规则（阻断式", "全自动", "确认节奏", "批次清单",
-        "首个实现 commit", "范围收缩",
+        "首个实现 commit", "范围收缩", "真实产物", "kickoff-gate",
     ),
-    "references/preflight.md": ("## 路由判据", "## 批次清单"),
-    "references/review-and-build.md": ("独立复核的触发", "工序三问"),
-    "references/closeout.md": ("check-manifest.py", "工序证据"),
-    "QUICKREF.md": ("没有清单 = 没有完成门",),
+    "references/preflight.md": ("## 路由判据", "## 批次清单", "kickoff-gate"),
+    "references/wave-execution.md": ("验证单元纪律", "真实产物", "kickoff-gate"),
+    "references/review-and-build.md": ("独立复核的触发", "工序三问", "评审前清理", "真实产物", "kickoff-gate"),
+    "references/closeout.md": ("check-manifest.py", "工序证据", "真实产物", "kickoff-gate"),
+    "QUICKREF.md": ("没有清单 = 没有完成门", "真实产物", "kickoff-gate"),
 }
 
 

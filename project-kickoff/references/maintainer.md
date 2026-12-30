@@ -21,6 +21,8 @@
 | `references/closeout.md` | 步骤 6 / abort / 完成段 | 进入步骤 6 前 |
 | `references/maintainer.md` | 本文件 | 仅维护时 |
 | `REVISIONS.md` | 修订日志（为什么有这条规则） | 仅维护时 |
+| `scripts/kickoff-gate.py` | 运行时门禁入口：route / record / check | 钩子、CI、维护时 |
+| `scripts/check-complete.py` / `scripts/check-manifest.py` | 底层 STATUS 与清单结构检查（被 gate 复用） | gate 或单独调用时 |
 
 新增阶段细则一律落 `references/`，不回到 `SKILL.md` 正文（正文只留入口、索引、门禁、硬不变量）。
 
@@ -62,10 +64,12 @@ Speculative Generality 本已存在）；再过**契约反查清单**——①�
 - **交叉引用**：括号内以「见」开头的引用在本文件内解析；`references/<file>.md §<节>` 与
   `SKILL.md §<节>` 形式解析为跨文件引用——文件必须存在且节标题必须命中（尖括号占位符豁免）。
 - **工序硬规则结构**（2026-12-31 事故后加入）：`SKILL.md` / `preflight.md` /
-  `review-and-build.md` / `closeout.md` / `QUICKREF.md` 里的关键标记（硬规则标题、批次清单、
-  路由判据、独立复核触发、工序三问、工序证据）必须存在。缺任一 = 流程重新变成「可跳过」，
-  校验变红；防的是「删掉规则后一切仍绿」——本次事故的规则此前正是散文，无任何守卫。
+  `wave-execution.md` / `review-and-build.md` / `closeout.md` / `QUICKREF.md` 里的关键标记（硬规则标题、
+  批次清单、路由判据、独立复核触发、工序三问、工序证据、验证单元纪律、评审前清理、真实产物、kickoff-gate）
+  必须存在。缺任一 = 流程重新变成「可跳过」，校验变红；防的是「删掉规则后一切仍绿」——本次事故的
+  规则此前正是散文，无任何守卫。
 - **回声契约**：与 `~/.zcode/agents/*.md` 的共享契约词汇在语料内存在（单侧消失 = 漂移）。
+- **运行时门禁自检**：`scripts/kickoff-gate.py --self-test` 覆盖路由、清单阶段、证据收据、过期证据、占位符与非法 STATUS 的正反例；新增或改动 gate 必须跑它。`validate_skills.py` 只保护规则文本，**不证明模型运行时执行**；运行时执行靠 gate 的退出码与证据收据。
 - **门禁自检**：`python falsify_validator.py` 在临时副本上制造 6 类违约（常数定义丢失 / 数值丢失 /
   跨文件引用失靶 / 本文件引用失靶 / 新常数未登记定义处 / 工序硬规则结构缺失），要求全部 exit=1。全绿只说明当前无违规，
   **改完校验器必须跑一次 falsify**——盲门禁比没门禁更危险（本批次实证：初版校验器对

@@ -81,3 +81,31 @@
   6. 新脚本 `scripts/check-manifest.py`：清单结构 / 候选→票闭合 / 拒绝理由 / 收尾终态与验证回填；`--self-test` 9 组正反例。`validate_skills.py` 新增「工序硬规则结构」检查（关键标记缺失即红），`falsify_validator.py` 增加第 6 类违约（删硬规则标题）证明会变红。
 - **治理**：`validate_skills.py` 通过；`falsify_validator.py` 6 类违约全红；`check-manifest.py --self-test` 9/9。
 - **来源**：ZCode 会话 2026-12-31（用户 `/retro` 指出「model 很容易跳过我设计的流程而减少步骤」，要求总结并补漏）
+
+## 2026-12-31 · 内化真实产物验证、可验证单元、注释卫生与交付文字规则
+
+- **内容**：吸收 poteto 的具体原则为 kickoff 自有工序规则，不引入外部 skill 依赖：
+  1. `SKILL.md` 硬规则新增第 7 条：每条验收绑定可观察判据与证据形式；行为变更以真实入口/真实产物为证，编译、类型检查、mock 单测与实现者自述只能辅助；缺陷先复现失败再修，当前可验证单元通过后才进入下一个；评审前由实现者清理本次 diff 的注释卫生。
+  2. `references/plan-tickets.md` §2：建票阶段先写可观察验收判据、证据形式和真实产物要求；缺陷票先写失败复现，迁移/批量改动先留基线。
+  3. `references/wave-execution.md` §4：新增「验证单元纪律」——本票判据先行、按可验证单元推进、真实产物取证、交付检查点必须绿色；§4.5 冒烟以实际输出和可观察行为为证，不以启动成功或编译通过代替。
+  4. `references/review-and-build.md` §5：新增「评审前清理（实现者，非复核者）」注释卫生段；复核执行增加真实产物证据核对、红先绿核对与报告文字要求（可定位证据、无笼统评价）。
+  5. `references/closeout.md` 完成段：`## 验证` 回填真实产物证据、命令退出状态、红先绿证据与有限证据标注；新增交付文字去填充规则。
+  6. `QUICKREF.md` §9 增补易漏点；`validate_skills.py` 的 `NON_NEGOTIABLE_MARKERS` 增加「验证单元纪律」「评审前清理」「真实产物」等守卫；`references/maintainer.md` §校验闸门行为同步说明。
+- **动机**：用户要求在 kickoff 实现与评审流程中吸收 poteto 的原则（prove-it-works、sequence-verifiable-units、unslop、no-comments），但明确不把 poteto skill 纳入运行流程。核心是补强「真实产物证据、逐单元验证、注释与交付文字质量」，不改变批次清单格式、阶段结构、常数和确认档规则。
+- **治理**：`validate_skills.py` 通过（9 文件 / 578 行）；`falsify_validator.py` 6 类违约全红；未新增外部依赖，未修改 `check-complete.py` / `check-manifest.py`。
+- **来源**：ZCode 会话 2026-12-31（用户确认「开始吸收」）
+
+## 2026-12-31 · 运行时门禁 kickoff-gate.py：路由 / 清单生命周期 / 证据收据 / 收尾门
+
+- **背景**：`validate_skills.py` 只校验规则文本存在，不能证明模型运行时遵守；文字约束仍可能被跳过。用户要求把路由、清单生命周期、证据结构和收尾门收敛成一个可被钩子/CI 调用的运行时 gate，并留下自动检查路径。
+- **新增**：
+  1. `scripts/kickoff-gate.py`：
+     - `route`：按 git/文件事实判定 direct / batch（跨模块、契约/迁移路径命中），语义事实（独立改动数、不可回退、跨会话）由显式 flag 提供；`--enforce` 在 batch 缺清单时返回非零。
+     - `record`：真实运行验证命令并追加 `evidence/<票号>.jsonl` 收据，绑定命令、退出码、git HEAD、工作树指纹（前后）与输出摘要；命令失败也留记录但不满足完成证据。
+     - `check <manifest> --stage plan|execute|review|closeout`：校验清单结构、真实基线 commit 及其祖先关系、STATUS 合法性/终态、证据收据存在与新鲜度、`## 验证` 非占位符；收尾门 fail-closed。
+  2. `scripts/check-manifest.py`：修复 `## 验证` 仍为 `（收尾回填）` 占位符时 `--final` 真空通过的缺口；`--self-test` 增至 10 组。
+  3. `SKILL.md` / `QUICKREF.md` / `references/preflight.md` / `plan-tickets.md` / `wave-execution.md` / `review-and-build.md` / `closeout.md`：接入 gate 命令与证据收据规则；`validate_skills.py` 的 `NON_NEGOTIABLE_MARKERS` 增加 `kickoff-gate` 守卫；`references/maintainer.md` 补文件拓扑与自检说明。
+  4. ZCode `~/.zcode/agents/{implement,code-review,plan-tickets}.md` 与 dsh desktop `cordis.patch.yml` 对应 agent preset 同步前次内化规则与 gate `record`/`check` 调用要求。
+- **动机**：把「模型可能不遵守文字约束」转成可判定的退出码与证据收据：钩子/CI 跑 `route --enforce`，实现子代理用 `record` 取证，评审前跑 `check --stage review`，收尾跑 `check --stage closeout`；证据过期或缺失即失败。未引入外部依赖，旧 `check-complete.py` / `check-manifest.py` 保留并被 gate 复用。
+- **治理**：`kickoff-gate.py --self-test` 15/15 通过；`check-manifest.py --self-test` 10/10 通过；`validate_skills.py` 通过（9 文件 / 588 行）；`falsify_validator.py` 6 类违约全红；CLI 负路径（batch 缺清单 / 失败记录 / 失败 closeout）退出码均为 1；dsh YAML 解析通过且新增规则可检出。
+- **来源**：ZCode 会话 2026-12-31（用户引用「把路由、清单生命周期、证据结构和收尾门收敛成一个可被钩子/CI 调用的运行时 gate 脚本」）
