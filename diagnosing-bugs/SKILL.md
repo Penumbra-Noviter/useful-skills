@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: "Diagnosis loop for observed runtime bugs and active performance regressions. Use when diagnosing, debugging, or isolating the root cause of a live symptom, log, or repro showing something already broken, throwing, failing, or slow. For read-only review of a diff, branch, or unshipped patch (including checking for potential regressions or defects), route through engineering to code-review."
+description: "Diagnose observed runtime bugs and active performance regressions: isolate root cause from a live symptom, log, or repro. For read-only review of a diff, branch, or unshipped patch, route through engineering to code-review."
 ---
 
 # Diagnosing Bugs

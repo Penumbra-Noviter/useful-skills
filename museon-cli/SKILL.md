@@ -1,6 +1,6 @@
 ---
 name: museon-cli
-description: "Install and operate Museon CLI for social-media research, content, accounts, scheduling, publishing, automation, and performance review. Use when a user asks to install Museon, mentions Museon for a task, or asks an Agent to perform social-media operations through Museon."
+description: "Install and operate Museon CLI for social-media research, content, accounts, scheduling, publishing, automation, and performance review. Use when the user mentions Museon or asks for social-media operations through Museon."
 disable-model-invocation: true
 ---
 

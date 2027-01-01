@@ -1,8 +1,6 @@
 ---
 name: nature-literature-pipeline
-description: |
-  Complete automated literature discovery pipeline: multi-source search → six-dimension scoring → fine reading → formatted delivery → archival.
-  Combines a configurable engine with daily cron-driven application layer. Works with Feishu, Telegram, or any messaging platform.
+description: "Automated literature discovery pipeline: multi-source search → six-dimension scoring → fine reading → formatted delivery → archival; configurable engine plus daily cron layer. Works with Feishu, Telegram, or any messaging platform."
 license: MIT
 metadata:
   author: Jiahao8595

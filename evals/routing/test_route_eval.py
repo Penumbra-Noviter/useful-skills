@@ -74,3 +74,29 @@ def test_coverage_rejects_unlabelled_skill() -> None:
     catalog = routing._catalog("repo")
     with pytest.raises(ValueError, match="unlabelled"):
         routing._read_cases("repo", {**catalog, "unlabelled": Path("unused")})
+
+
+def test_catalog_accepts_candidate_root(tmp_path: Path) -> None:
+    skill = tmp_path / "candidate-skill"
+    skill.mkdir()
+    (skill / "SKILL.md").write_text(
+        "---\nname: candidate-skill\ndescription: Candidate.\n---\n", encoding="utf-8"
+    )
+    catalog = routing._catalog("local", tmp_path)
+    assert list(catalog) == ["candidate-skill"]
+
+
+def test_prepare_records_candidate_revision(tmp_path: Path) -> None:
+    skill = tmp_path / "candidate-skill"
+    skill.mkdir()
+    (skill / "SKILL.md").write_text(
+        "---\nname: candidate-skill\ndescription: Candidate.\n---\n", encoding="utf-8"
+    )
+    catalog = routing._catalog("local", tmp_path)
+    cases = {"R001": {"kind": "auto", "paths": [["candidate-skill"]], "prompt": "do it"}}
+    out = tmp_path / "prepared"
+    routing._prepare(out, cases, 1, "plan", "local", catalog, skill_root=tmp_path)
+    manifest = json.loads((out / "private.json").read_text(encoding="utf-8"))
+    assert manifest["catalog_root"] == str(tmp_path.resolve())
+    assert manifest["revision"] is None
+    assert list(manifest["files"]) == ["candidate-skill"]

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Neat Freak"
+  short_description: "Reconcile project docs, rules, memory, and release state"
+
+policy:
+  allow_implicit_invocation: false

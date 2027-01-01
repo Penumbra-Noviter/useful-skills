@@ -1,6 +1,6 @@
 ---
 name: nature-citation
-description: "Find and verify Nature/CNS-family literature supporting manuscript claims, with claim-to-source mapping and reference-manager export. Use for Nature系列引用、CNS支撑文献、分段补引用 when this journal scope is requested; use broader literature search for unrestricted sources."
+description: "Find and verify Nature/CNS-family literature supporting manuscript claims, with claim-to-source mapping and reference-manager export. Use for Nature系列引用、CNS支撑文献、分段补引用；broader literature search is for unrestricted sources."
 metadata:
   author: Yuan1z skill, refactored into static/dynamic layers
 disable-model-invocation: true

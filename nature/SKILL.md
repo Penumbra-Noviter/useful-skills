@@ -40,7 +40,7 @@ description: "科研域编排入口。用户要做文献检索、论文精读、
 | 审稿回复、修回包和 cover letter | `nature-response` |
 | 统计设计、分析和统计报告审查 | `nature-statistics` |
 | Data / Code Availability、数据仓库和 FAIR 元数据 | `nature-data` |
-| 研究计划、开题报告和科研项目申请 | `nature-proposal-writer` |
+| 研究计划、开题报告和科研项目申请 | `nature-proposal-writer`（frontmatter 名 `researchwrite`，ZCode 调用 `/researchwrite`） |
 | 社会科学选题、研究问题和主张边界审计 | `nature-social-science` |
 | 岩石力学或采矿工程期刊稿件诊断与改写 | `nature-rockmech` |
 

@@ -1,6 +1,6 @@
 ---
 name: nature-paper2word
-description: "Compile an academic Markdown manuscript into a journal- or school-compliant Word (.docx): declared typography, native OMML equations, three-line tables, cross-references, per-section page numbers, CSL bibliographies, and pre/post-export quality gates. 把学术论文的 Markdown 稿件导出为符合期刊或学位论文规范的 Word：摘要、公式编号、三线表、题注、交叉引用、目录域、参考文献。Use when the user wants a submission-ready .docx — 论文转 Word、学位论文排版、期刊投稿排版、prepare submission docx — or a readable copy of a manuscript, including when written formatting requirements or a .docx template are supplied. Not for PDF, HTML or LaTeX output, and not for slide decks or grant forms."
+description: "Compile academic Markdown into journal/school Word (.docx): OMML equations, three-line tables, cross-references, TOC, CSL bibliography, quality gates. Use for 论文转 Word、学位论文排版、投稿排版、prepare submission docx or template. Not for PDF/HTML/LaTeX or slides."
 license: MIT
 disable-model-invocation: true
 ---

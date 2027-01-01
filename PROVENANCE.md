@@ -6,7 +6,7 @@
 
 判定口径：**vendored** = 直接复制上游文件；**distilled** = 蒸馏/改写，非逐字复制；**自研** = 无上游，本地原创；**封装** = 本地写的外壳 + 调用第三方工具。
 
-**入库范围**　`project-kickoff` 在 Git 跟踪范围内。`dao-skill`（§26）、`universal-exam-cram-coach`（§27）和 `reverse-engineer-anything`（§28）由本机单独维护。
+**入库范围**　`project-kickoff` 与 `dao-skill`（§26）在 Git 跟踪范围内。`universal-exam-cram-coach`（§27）和 `reverse-engineer-anything`（§28）由本机单独维护。
 
 ---
 
@@ -51,7 +51,7 @@
 | product-facets | 自研 | 无 | 仓库根 MIT | — | — | — |
 | threat-model | 自研 | 无 | 仓库根 MIT | — | — | — |
 | quarkclouddrive | vendored（官方 Skill） | 夸克网盘官方（openclaw 生态分发） | 见上游 | 1.0.20 | — | ❌（官方分发无 repo） |
-| dao-skill | vendored clone + 本地硬化（外部实装） | [gnipbao/dao-skill](https://github.com/gnipbao/dao-skill) | 见上游 | 本地硬化层（不回推） | — | ❌（本地补丁不回推） |
+| dao-skill | vendored clone + 本地硬化（已入库） | [gnipbao/dao-skill](https://github.com/gnipbao/dao-skill) | 见上游 | 本地硬化层（主仓库维护） | 2027-01-01 | ❌（上游停止维护） |
 | universal-exam-cram-coach | 机器特定外部 skill | 来源未登记 | — | — | — | — |
 
 已移除（仅存溯源）：`skill-creator`（原属 mattpocock 批次，Apache 2.0 LICENSE.txt 随 `skill-authoring` 延续）、`context-monitor`（自研推断，与宿主 token 监控重复）、`improve-python-architecture`（上游已删，职能并入 `improve-codebase-architecture`）、`setup-pre-commit`（上游 2026-12 删除，本地已跟随移除）。
@@ -284,16 +284,16 @@
 - **硬约束**：`get-share-update-files` / `saveas-update` 成功后返回的 `msg` 必须原样展示、禁止改写（SKILL.md 与 ask-matt 双侧一致）
 - **更新提示**：更新靠重新获取官方 Skill 包比对 frontmatter `version`，逐文件对账
 
-### 26. dao-skill — vendored clone + 本地硬化（外部实装）
+### 26. dao-skill — 本地硬化版（已入库）
 
-- **上游**：https://github.com/gnipbao/dao-skill（自带 `.git` 的实体 clone，不入本仓库 git——`.gitignore` 排除 `dao-skill/`，可独立 pull）
-- **本地硬化层（已本地提交、不回推上游）**：
+- **上游**：https://github.com/gnipbao/dao-skill（上游已停止维护；2027-01-01 按用户指示将本地硬化版纳入本仓库 Git，原嵌套 `.git` 移至 `D:/Deepseek harness/.dsh/dao-skill.git-backup-20270101`，不再独立 pull）
+- **本地硬化层（随本仓库版本治理）**：
   - ADR-001 进化协议留出集 + 严格提升门（吸收 SkillOpt 验证门）
   - ADR-002 skill-authoring 创作路由契约（SKILL.md 路由节 + `references/routing-authoring-contract.md`）
   - ADR-003 评测时代升级：`references/evaluation-protocol.md` 评测协议四件套、语义判据、Iron Law / Delta-only 进 Non-Negotiables、行为夹具 19 case、repository allowlist 支持 ADR 前缀
   - 钩子行为验证：留出门 E3 确认（old/new 对照）、F1 语义冲突修复（Compound Requests 限定句 + 夹具 expected 对齐）、映射表适用域注记
 - **定位**：skill 改进/进化循环的唯一控制者（元设计器/生命周期管理），README 域 0 行
-- **同步**：目录内 `git pull` 上游；若上游触及本地补丁段，按「以上游为准、重放本段」（ADR-002/003 有冲突预案）
+- **同步**：不再跟随上游；若恢复上游更新，对照仓库外备份 `.git` 的历史手工合并
 
 ### 27. universal-exam-cram-coach — 机器特定外部 skill
 
@@ -333,7 +333,7 @@
 - **特殊事实**：
   - `nature-shared` 是共享引用支持包（`core/`、`journal-formats/`），被 `nature-writing`、`nature-polishing`、`nature-response`、`nature-reader`、`nature-paper2ppt` 等以 `../nature-shared/...` 相对路径引用；必须与其他 skill 同级共存，不单独调用。
   - `nature-rockmech` 引用 `../nature-polishing/static/fragments/...`，依赖 `nature-polishing` 同级存在。
-  - `nature-proposal-writer` 的 frontmatter `name: researchwrite` 是上游为兼容既有安装有意保留（SKILL.md 明示迁移前勿改）；目录名与路由名仍为 `nature-proposal-writer`。
+  - `nature-proposal-writer` 的 frontmatter `name: researchwrite` 是上游为兼容既有安装有意保留（SKILL.md 明示迁移前勿改）；目录名与注册 slug 仍为 `nature-proposal-writer`，ZCode 按声明名 `/researchwrite` 调用，dsh 按目录名识别。
   - 部分 skill 有额外依赖（`requirements.txt`、`install.sh`、外部 CLI/服务，如 `nature-academic-search/install.sh`、`nature-downloader/requirements.txt`、`nature-image2ppt/requirements.txt`）；本库只安装文件，依赖按各 skill 的 README/SKILL.md 按需安装。
 - **同步方式**：重新 clone 上游 → 将 26 个 `nature-*` 目录整目录覆盖（同样过滤）→ 重放本地 `disable-model-invocation` 与 `allow_implicit_invocation: false` 标记 → 核对 `../nature-shared` / `nature-polishing` 相对引用与新增依赖 → 更新本文件版本与 README「来源与许可」。`nature/SKILL.md` 与路由登记独立于上游批次维护。
 

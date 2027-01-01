@@ -14,9 +14,9 @@ description: fetchflow 的逆向模块。委托 reverse-flow-skill 分析二进�
 ## 复用点（来自 reverse-flow）
 
 - 阶段流程：`分析 → 报告 → 逆向 → 深度逆向 → 漏洞研判 → 用户选择下一步`。
-- 阶段闸门与交付物（`references/workflow.md`）：intake 清单、分析交付、初始报告、深度逆向、漏洞研判。
-- 证据/置信度协议（`references/evidence-reporting.md`）：`facts vs inferences` 分离、High/Medium/Low 置信度、证据表（offset/函数/字符串/哈希）。
-- 工具目录（`references/tool-catalog.md` + `tooling-matrix.md`）：native / android / firmware / dynamic / vulnerability profile。
+- 阶段闸门与交付物（`~/.zcode/skills/reverse-flow/references/workflow.md`）：intake 清单、分析交付、初始报告、深度逆向、漏洞研判。
+- 证据/置信度协议（`~/.zcode/skills/reverse-flow/references/evidence-reporting.md`）：`facts vs inferences` 分离、High/Medium/Low 置信度、证据表（offset/函数/字符串/哈希）。
+- 工具目录（`~/.zcode/skills/reverse-flow/references/tool-catalog.md` + `~/.zcode/skills/reverse-flow/references/tooling-matrix.md`）：native / android / firmware / dynamic / vulnerability profile。
 - 脚本：`triage_artifact.py`、`create_case.py`、`report_from_triage.py`、`tool_audit.py`。
 - CTF 口语归一化：把「解锁/去除/绕过/拿 flag」归一化为具体逆向目标。
 

@@ -1,6 +1,6 @@
 ---
 name: nature-gds-figure
-description: "Use for GDSII layout inspection, editable 3D device models, exploded views, and fabrication or release figures from a layout and documented layer stack. Covers GDS 版图转三维、微纳加工流程图、器件爆炸图、牺牲层释放示意图. Audit geometry with KLayout and export Blender scenes, PNG panels and SVG labels. Use nature-figure for data plots or general scientific illustrations."
+description: "GDSII layout to editable 3D device models, exploded views, and fabrication/release figures with KLayout + Blender. Use for GDS 版图转三维、微纳加工流程图、器件爆炸图、牺牲层释放示意图. Not for data plots (nature-figure)."
 disable-model-invocation: true
 ---
 

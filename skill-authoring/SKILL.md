@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: Author, write, structure, and package skills and other documents agents consume (SKILL.md, AGENTS.md, CLAUDE.md, referenced docs). Use when creating a new skill or editing an existing one, structuring a skill directory, writing skill frontmatter, packaging or validating a skill, or applying agent-oriented writing principles (predictability, information hierarchy, pruning, leading words) to any document an agent reads.
+description: "Author, structure, and package skills and agent-facing docs (SKILL.md, AGENTS.md): creating/editing skills, directory structure, frontmatter, packaging/validation, or agent-oriented writing: predictability, hierarchy, pruning, leading words."
 ---
 
 # Skill Authoring

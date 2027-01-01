@@ -1,6 +1,6 @@
 ---
 name: nature-rockmech
-description: "NOT for Nature-portfolio targets. This is an overlay for English-language rock-mechanics and mining-engineering journals (IJRMMS, RMRE, TUST, IJMST, JRMGE); the `nature-` prefix is this repository's namespace, not the journal. Diagnose, restructure, or tighten manuscripts whose evidence is laboratory testing (uniaxial / triaxial / true-triaxial, cyclic, unloading, static-dynamic coupled, flawed or hole-containing specimens, acoustic emission and energy evolution, rock-backfill composites), numerical simulation (FLAC3D, PFC3D, DEM, phase field, MPM), or a mix of the two. Also covers borehole pressure relief and rockburst / coal-bump topics. Use for 岩石力学论文润色、采矿工程投稿、 中文稿投英文刊的改写、试验类或数值类稿件诊断. For Nature-family targets use nature-polishing instead: the stance conflicts.\n"
+description: "English-language rock-mechanics and mining-engineering journal overlay (IJRMMS, RMRE, TUST, IJMST, JRMGE): laboratory-testing or numerical-simulation manuscripts; 岩石力学论文润色、采矿工程投稿. NOT for Nature-portfolio targets; use nature-polishing."
 license: MIT
 disable-model-invocation: true
 ---

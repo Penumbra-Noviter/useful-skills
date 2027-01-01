@@ -57,9 +57,16 @@ dao-skill（元设计器/生命周期管理层）
 
 三个都在库根，直接用路径 `D:\Deepseek harness\.dsh\skills\<name>`：
 
-- `dao-skill` — 外部实装，自带 `.git`、可独立 `git pull --ff-only`（源码零改动），因此被 `.gitignore` 排除，**不入本库版本治理**
+- `dao-skill` — 本地硬化版，已入库（2027-01-01；上游停止维护，嵌套 `.git` 移至仓库外备份），纳入本库版本治理
 - `skill-authoring` — 整合版（含 ADR-001），入库
 - `cangjie-skill` — 复制落地，AGPL v3 上游，排除了营销 assets；v2.5.0 起上游转 MIT；入库
+
+### 调用策略与元数据的三宿主映射（2027-01-01）
+
+- **dsh**：读取 `SKILL.md` frontmatter 的 `name`、`description`、`when_to_use` 与 `disable-model-invocation`；被禁用的技能不进入模型目录，描述上限 500 字。
+- **Codex CLI**：读取同目录 `agents/openai.yaml` 的 `policy.allow_implicit_invocation`；设为 `false` 的技能不进入模型初始清单。默认 `omit_skill_descriptions = true` 会省略全部描述，需在本机 `config.toml` 设 `[features] omit_skill_descriptions = false` 才与另外两端等价。
+- **ZCode**：读取 `SKILL.md` 的 `name`、`description`、`when_to_use`；忽略 `disable-model-invocation` 与 `agents/openai.yaml`，始终列出所有技能（无 per-skill 模型禁用）。目录行把 `description`（必要时追加 `when_to_use`）截断到 250 字；`skills.metadataBudget` 默认 20000，全库目录超过预算时退回只列名称与路径，需调高（本地 80000）。
+- **统一约束**：所有顶层技能 `description` 规范化后不超过 250 字，保证三端显示同一段描述；`SKILL.md` 与 `agents/openai.yaml` 的调用策略由 `scripts/validate_repo.py` 校验一致，三端可见性/描述/配置由 `scripts/verify_host_parity.py` 验证。ZCode 仍会列出显式技能，这是当前宿主限制；若需要完全一致的隐式调用边界，只能在 ZCode 侧禁用技能或等待宿主支持策略字段。
 
 ## 二、同构 skill 树（编排/分工盘点，2026-08-29 建档，2026-10-23 复核）
 

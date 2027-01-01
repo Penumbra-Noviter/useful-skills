@@ -1,6 +1,6 @@
 ---
 name: writing-humanizer
-description: "Writing, polish: 去除文本中的 AI 写作痕迹（去中文 AI 味），使其听起来更像人类书写——同时保留事实、确定程度与作者声音。两种入口：默认一次润色（直接给改稿）；用户要检测/指标/报告或要求彻底清理时走报告闸门（脚本检测 → 语义层判读 → 改前报告 → 用户确认 → 最小改写 → 复测对比）。适用于成文后润色、审阅他人 AI 生成的文本、把 AI 味重的段落改写自然。触发词：去AI味、去 AI 味、去AI痕迹、人性化、写得像人、别这么像AI、AI味太重、humanize、de-AI、de-ai、AI痕迹检测、看看有多像AI、去味报告、复测。不接管：explore（挖素材，writing-fragments）/ exploit 成文（writing-shape / writing-beats）——那是三件套的活；本 skill 只做成文后的去味润色。"
+description: "去除中文文本的 AI 写作痕迹，保留事实、确定程度与作者声音。默认一次润色直接给改稿；要检测/指标/报告或彻底清理时走报告闸门（脚本检测 → 语义判读 → 改前报告 → 确认 → 最小改写 → 复测）。触发：去AI味、去AI痕迹、人性化、humanize、de-AI。不接管三件套的 explore/exploit。"
 disable-model-invocation: true
 ---
 

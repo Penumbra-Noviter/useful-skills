@@ -1,6 +1,6 @@
 ---
 name: nature-figure
-description: "Create, revise, audit, and export manuscript scientific figures in Python or R. Use for 论文配图、科研绘图、多面板图 and submission-ready plots, or explicitly requested AI-generated graphical abstracts and mechanism schematics. Not for interactive dashboards, data cleaning, or statistics-only analysis."
+description: "Create, revise, audit, and export manuscript scientific figures in Python or R. Use for 论文配图、科研绘图、多面板图 and submission-ready plots, or explicit graphical abstracts/mechanism schematics. Not for dashboards or statistics-only analysis."
 disable-model-invocation: true
 ---
 

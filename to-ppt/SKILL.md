@@ -1,6 +1,6 @@
 ---
 name: to-ppt
-description: 'Create, edit, replicate, read, and export presentations. Every PPT task delivers a PPTD project folder (.pptd + pages/media) AND a local .pptx (embedded fonts, fade transitions). Triggers: presentation, PowerPoint, PPT/PPTX, slide deck, PPTD, 演示文稿, 做 PPT, PPT 模板, 汇报 PPT, 路演, 课件, 海报, infographic.'
+description: "Create, edit, replicate, read, and export presentations. Deliver a PPTD project folder plus local .pptx (embedded fonts, fade transitions). Triggers: presentation, PowerPoint, PPT/PPTX, slide deck, PPTD, 演示文稿, 做 PPT, 汇报, 课件, 海报, infographic."
 when_to_use: >
   Use for any presentation, PowerPoint, PPT/PPTX, slide deck, PPTD, infographic, or poster task — 中文触发：做 PPT、做演示文稿、汇报 PPT、路演 PPT、课件、海报、信息图、PPT 模板复刻 — unless the user explicitly requests another format. Default deliverables for every PPT task: (1) a self-contained PPTD project folder containing the .pptd manifest plus pages/media dependencies; (2) a locally generated .pptx with embedded fonts and fade slide transitions. Deliver with normal local file/folder links using absolute paths.
 ---

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Product Facets"
+  short_description: "Derive and verify a product's orthogonal facets"
+
+policy:
+  allow_implicit_invocation: false

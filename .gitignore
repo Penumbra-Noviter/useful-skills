@@ -13,8 +13,7 @@ __pycache__/
 # 注：2026-12-16 前此处是指向 .cc-switch 实时目录的符号链接，该工具已卸载，现为真实目录
 universal-exam-cram-coach
 # 注：project-kickoff 已于 2026-12-09 纳入版本治理（规则正文需可 diff / 可回滚），不再忽略
-# 外部实装 skill（自带 .git，可独立 pull 更新，不入库）
-dao-skill/
+# 注：dao-skill 于 2027-01-01 由本地硬化版并入版本治理（上游停止维护，嵌套 .git 移至 ../dao-skill.git-backup-20270101）
 # rea setup 自管 skill（`rea setup` 安装/升级，版本随 npm 上游，不入库防漂移；PROVENANCE §28）
 reverse-engineer-anything/
 # 夸克网盘 skill：仅入库代码，运行态（明文 accessToken / 搜索结果 / 日志）一律排除

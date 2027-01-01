@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import random
 import re
@@ -142,6 +143,22 @@ def _run_effect(case_id: str, variant: str, prompt: str, run: int, out: Path) ->
     return record
 
 
+def _library_snapshot() -> dict:
+    """Persist the tested library identity beside each run for versioned comparisons."""
+    try:
+        revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = None
+    catalog = route_eval._catalog("local")
+    return {
+        "revision": revision,
+        "files": {slug: hashlib.sha256(path.read_bytes()).hexdigest()
+                  for slug, path in catalog.items()},
+    }
+
+
 def _load_route_jobs(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
@@ -175,6 +192,7 @@ def _run_routes(args: argparse.Namespace) -> None:
     (out / "run.json").write_text(json.dumps({
         "kind": "route", "jobs": len(jobs), "workers": args.workers,
         "rules_baseline": args.rules_baseline, "model": MODEL, "effort": EFFORT,
+        "skill_snapshot": _library_snapshot(),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -213,7 +231,7 @@ def _run_effects(args: argparse.Namespace) -> None:
     (out / "run.json").write_text(json.dumps({
         "kind": "effects", "jobs": len(jobs), "workers": args.workers, "model": MODEL,
         "effort": EFFORT, "runs": args.runs, "variants": ["rules", "auto", "forced"],
-        "failures": failures,
+        "failures": failures, "skill_snapshot": _library_snapshot(),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if failures:
         raise RuntimeError(f"{len(failures)} incomplete jobs")

@@ -9,11 +9,14 @@
 #   2. 删除专项 —— 本次提交删除的顶层 skill，其 slug 必须已从 ask-matt 与
 #      README 中移除，不留悬空引用。
 #   3. 软提示 —— 非 ask-matt 的 SKILL.md 内容变更时提醒核对描述是否仍准确（不拦截）。
+#   4. 结构校验 —— scripts/validate_repo.py：frontmatter 严格 YAML、调用策略双通道一致、
+#      名称/别名、跨宿主目录描述上限 250 字（ZCode 行截断；dsh 500）、嵌套相对路径、
+#      SKILL_MAP 登记、删除残留。
 #
-# 豁免说明：被 .gitignore 排除的外部实装（dao-skill /
-# universal-exam-cram-coach / reverse-engineer-anything）不在 git index 中，
-# 正向检查天然不涉及；project-kickoff 已于 2026-12-06 纳入版本治理，
-# 按普通 skill 参与全量覆盖检查（ask-matt 路由 + README 行均已登记）。
+# 豁免说明：被 .gitignore 排除的外部实装（universal-exam-cram-coach /
+# reverse-engineer-anything）不在 git index 中，正向检查天然不涉及；
+# project-kickoff 与 dao-skill 已纳入版本治理，按普通 skill 参与全量覆盖检查
+# （ask-matt 路由 + README 行均已登记）。
 # ask-matt 路由器自身不在自己的路由里登记（README 有它即可）。
 set -u
 
@@ -61,10 +64,17 @@ done <<< "$deleted_slugs"
 changed_skills="$(git diff --cached --name-only | grep -E '/SKILL\.md$' | grep -v '^ask-matt/' || true)"
 [ -n "$changed_skills" ] && echo "  ℹ 本次有 SKILL.md 内容变更：请确认 ask-matt / README 中对应描述仍准确（名称/定位变了就一并更新）。"
 
+# ---- 4. 结构校验 ----
+if command -v python >/dev/null 2>&1; then
+  python scripts/validate_repo.py --staged || fail=1
+else
+  echo "  ⚠ 未找到 python，无法执行 scripts/validate_repo.py 结构校验"; fail=1
+fi
+
 if [ "$fail" -ne 0 ]; then
   echo ""
-  echo "✗ 提交被拦截：skill 路由 / skill map 与库事实不一致。"
-  echo "  更新 ask-matt/SKILL.md 与 README.md，git add 后重新提交。"
+  echo "✗ 提交被拦截：skill 路由 / skill map / 结构校验未通过。"
+  echo "  更新 ask-matt/SKILL.md、README.md 或按上方校验提示修复，git add 后重新提交。"
   exit 1
 fi
 exit 0

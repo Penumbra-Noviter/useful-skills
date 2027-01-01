@@ -19,14 +19,14 @@ description: fetchflow 的采集模块。委托 crawl4ai 引擎采集网页/接�
 
 ## Workflow
 
-0. **授权预检**：跑 `../scripts/check_target.py <url>`，得 `ALLOW`/`CHECKPOINT`/`BLOCK`（见 `references/authorization-check.md`）；`CHECKPOINT` 先请用户确认，`BLOCK` 停止。
+0. **授权预检**：跑 `../../scripts/check_target.py <url>`，得 `ALLOW`/`CHECKPOINT`/`BLOCK`（见 `../../references/authorization-check.md`）；`CHECKPOINT` 先请用户确认，`BLOCK` 停止。
 1. **判目标类型**：读 `references/strategy-selection.md`，按目标形态（静态 HTML / SPA / 接口 / 批量 / 表格）选定 `extraction_strategy` + 是否 LLM + 是否需 `wait_for`。
-2. **抓取**：用 `AsyncWebCrawler().arun(...)`（或 `arun_many`）执行。可直接调用 `scripts/run_crawl.py`，或按需直接写 crawl4ai 调用。
+2. **抓取**：用 `AsyncWebCrawler().arun(...)`（或 `arun_many`）执行。可直接调用 `../../scripts/run_crawl.py`，或按需直接写 crawl4ai 调用。
 3. **检查结果**：
    - `result.success` 为 False，或 `status_code` 为 403/503，或 `error_message` 提示 blocked → **反爬拦截**，进第 4 步。
    - 成功 → 取 `result.extracted_content`（结构化）或 `result.markdown`（文本），进第 5 步。
 4. **反爬回退**：读 `references/antibot-fallback.md`，按决策树逐层升级（BYPASS 重试 → 隐匿/undetected → 代理轮换 → 会话/身份保持），每层记录证据。
-5. **统一输出**：按 `references/shared-evidence-protocol.md` 产出报告，证据绑定 url / status_code / 提取结果。
+5. **统一输出**：按 `../../references/shared-evidence-protocol.md` 产出报告，证据绑定 url / status_code / 提取结果。
 
 ## Output Protocol
 
@@ -39,7 +39,7 @@ description: fetchflow 的采集模块。委托 crawl4ai 引擎采集网页/接�
 ## Boundaries
 
 - 不重写 crawl4ai 的解析/提取/隐匿/反爬检测——只选型和编排。
-- 不做拉满并发的压测式采集，注意频控与礼貌；不采集受法律保护的数据（红线，见 `references/trust-boundaries.md`）。
+- 不做拉满并发的压测式采集，注意频控与礼貌；不采集受法律保护的数据（红线，见 `../../references/trust-boundaries.md`）。
 
 ## Quality Standard
 

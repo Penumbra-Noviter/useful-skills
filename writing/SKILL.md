@@ -1,6 +1,6 @@
 ---
 name: writing
-description: 写作编排层：把长篇写作意图路由到 writing 三件套的正确阶段——writing-fragments（explore，访谈挖素材）/ writing-shape（exploit，线性成文）/ writing-beats（exploit，叙事成文），或成文后的去 AI 味润色 writing-humanizer。默认先检查已有产物文件判定阶段，给出应显式调用的 /skill 与区分理由后停下，等待用户调用或确认执行。Use when the user wants to write an article, essay, long post, story, or long-form prose; turn notes, material, or a transcript into a piece of writing; continue or reshape an already-started piece; or doesn't know how to start. 触发词：写文章、写一篇、写长帖、把素材写成文、这篇怎么写、帮我写个东西、write an article/essay/story/long post、turn this into prose、write this up、去AI味、去AI痕迹、人性化、写得像人、AI味太重、humanize、de-AI. 不接管：短回复、评论、commit message、一句话文案——那不属于三件套的成文工作。
+description: "写作编排层：把长篇写作意图路由到 writing 三件套阶段：writing-fragments（explore）/ writing-shape（exploit）/ writing-beats（exploit），或成文后的去 AI 味润色 writing-humanizer。默认查已有产物判阶段，给出应显式调用的 /skill 与区分理由后停下。触发：写文章、写一篇、写长帖、把素材写成文、write an article/essay、去AI味。不接管短回复、评论、commit message。"
 ---
 
 # Writing（编排层）

@@ -13,6 +13,15 @@ Pick model-invocation only when the agent must reach the skill on its own, or an
 
 Shared reference that two user-invoked skills both need can live in neither — with no descriptions, neither can fire the other. Push it to a plain file outside the skill system: external reference any skill can point at.
 
+## Host compatibility (dsh / ZCode / Codex)
+
+The same `SKILL.md` is read by dsh, ZCode, and Codex CLI; each host maps invocation and description differently:
+
+- **dsh**: reads `name`, `description`, `when_to_use` and `disable-model-invocation`; disables model-visible catalog entries when `disable-model-invocation: true`; description cap 500 characters.
+- **Codex CLI**: reads `agents/openai.yaml` `policy.allow_implicit_invocation` for the model-visible set. Keep it in sync with `SKILL.md`: `disable-model-invocation: true` pairs with `allow_implicit_invocation: false`. Descriptions are omitted from the initial list by default; set `[features] omit_skill_descriptions = false` in `config.toml` to match dsh/ZCode visibility.
+- **ZCode**: reads `name`, `description`, `when_to_use`; ignores `disable-model-invocation` and `agents/openai.yaml`, so every skill appears in its catalog. Its catalog line concatenates `description` and `when_to_use`, truncates at 250 characters, and drops descriptions entirely when the total exceeds `skills.metadataBudget` (default 20000). Keep top-level descriptions normalized to ≤250 characters and set a budget large enough for the whole catalog (80000 locally).
+- Run `scripts/validate_repo.py` for the repo invariants and `scripts/verify_host_parity.py` for host-level verification before releasing changes.
+
 ## Splitting by invocation
 
 The invocation cut of splitting (the sequence cut lives in `principles.md`): split off a model-invoked skill when you have a distinct leading word that should trigger it on its own — a trigger word you actually use in your prompts — or another skill must reach it. You pay context load for the new always-loaded description, so that independent reach has to be worth it.

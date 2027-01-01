@@ -1,6 +1,6 @@
 ---
 name: simplify-codebase
-description: Simplification audit or authorized codebase simplification whose stated objective is to remove accidental complexity. Use for evidence-backed deletion or consolidation of dead code, duplicate state, redundant APIs or layers, ownerless abstractions, obsolete compatibility or design records, and over-engineering in any language; also use for 代码简化 / 简化代码 / 熵回收 / 删除死代码 / 清理冗余 / 减少复杂度 / 冗余审计 / 墓碑代码 / 交付前清理 / 临时代码清理. Do not use for general code review, onboarding, style-only refactoring, or performance tuning; for module deepening (加深 / 重构设计) use improve-codebase-architecture, for change review use code-review.
+description: "Evidence-backed codebase simplification removing accidental complexity: dead code, duplicate state, redundant APIs/layers, ownerless abstractions, over-engineering; 代码简化、删除死代码、减少复杂度. Not for review, onboarding, style-only refactor, or perf tuning."
 ---
 
 # Simplify Codebase

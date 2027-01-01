@@ -1,6 +1,6 @@
 ---
 name: officecli
-description: Create, analyze, proofread, render, and modify Office documents (.docx, .xlsx, .pptx) using the officecli CLI tool. Use when the user wants to create, inspect, check formatting, find issues, add charts, modify Office documents, or render Office files to PNG for visual inspection. Collaborates with the document plugin family (`documents:docx` / `presentations:pptx` / `spreadsheets:xlsx` — formerly the single `document-skills` plugin, split on rename): load those skills' design specs, execute and render with officecli.
+description: "Create, analyze, proofread, render, and modify Office documents (.docx, .xlsx, .pptx) with officecli CLI. Use to create, inspect, check formatting, add charts, or render to PNG; follows document plugin family (docx/pptx/xlsx) design specs."
 ---
 
 # officecli

@@ -10,7 +10,7 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 # zcode 环境的实际指向：D:\Deepseek harness\.dsh\skills
 ```
 
-> `project-kickoff` 随仓库分发。外部安装项见 `PROVENANCE.md` 的入库范围。
+> `project-kickoff` 与 `dao-skill` 随仓库分发。其余外部安装项（`universal-exam-cram-coach`、`reverse-engineer-anything`）见 `PROVENANCE.md` 的入库范围。
 
 不知道怎么用哪个技能时，直接问 **`/ask-matt`** ——它是全库的动态路由器（`disable-model-invocation`，用户手动触发），按「要做的事」路由到正确 skill 或流程。
 
@@ -149,7 +149,7 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 | `nature-paper-trans` | 英文论文 PDF 逐页生图翻译为中文图片型 PDF（保留源页尺寸/版式） |
 | `nature-writing` | 起草/重构 Nature 风格手稿章节与首次投稿材料 |
 | `nature-polishing` | 学术文本润色/翻译/精简为 Nature 风格英文，扫描术语、单位、数值精度与声称漂移 |
-| `nature-proposal-writer` | proposal-first 科研写作状态机：开题报告/研究方案/项目申请书（frontmatter 兼容名 `researchwrite`） |
+| `nature-proposal-writer` | proposal-first 科研写作状态机：开题报告/研究方案/项目申请书（目录 slug；frontmatter 名 `researchwrite`，ZCode 调用 `/researchwrite`） |
 | `nature-social-science` | 社科及相邻学科写作与选题论证工作台（选题/文献版图/证据路线/新颖性审计） |
 | `nature-rockmech` | 岩石力学/采矿工程英文期刊写作纪律覆盖层（IJRMMS、RMRE 等，非 Nature 期刊） |
 | `nature-statistics` | 统计报告审查、改写或起草（实验单位/重复数/p 值/多重比较/效应量/图注统计） |
@@ -196,4 +196,5 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 ## 维护约定
 
 - 仅在名称、用途或来源变化时更新相应的路由、[功能图谱](SKILL_MAP.md)、[生态分工](skill-ecosystem.md) 或来源登记。内部措辞调整不要求重写导航。
-- **pre-commit 门禁**（`.githooks/pre-commit`，自仓库内共享）：新增/删除/变更 skill 时，强制 `ask-matt` 全库路由与 `README` skill map 同步——新增 skill 未登记、删除 skill 未清残、或 commit 后的库事实与两份地图漂移，提交被拦截。启用方式：`git config core.hooksPath .githooks`（一次性，本机生效）。
+- **pre-commit 门禁**（`.githooks/pre-commit`，自仓库内共享）：新增/删除/变更 skill 时，强制 `ask-matt` 全库路由与 `README` skill map 同步；另调用 `scripts/validate_repo.py` 校验 frontmatter 严格 YAML、`SKILL.md` 与 `agents/openai.yaml` 调用策略一致、名称/兼容别名、跨宿主目录描述上限（ZCode 250 字符 / dsh 500 字符）、嵌套相对路径、`SKILL_MAP` 登记与删除残留。新增 skill 未登记、删除 skill 未清残、或结构校验失败时提交被拦截。启用方式：`git config core.hooksPath .githooks`（一次性，本机生效），环境需要 Python 3 与 PyYAML。
+- **多宿主等价验证**（`scripts/verify_host_parity.py`）：校验 dsh、ZCode、Codex 三端的技能发现、声明名、描述文本与调用策略一致性；要求 ZCode `skills.metadataBudget` 覆盖完整目录（本地 80000）、Codex `[features] omit_skill_descriptions = false`。ZCode 不识别 per-skill 隐式调用禁用，始终列出全部技能，这是当前宿主限制。

@@ -20,20 +20,21 @@ _HOME = Path(__file__).resolve().parent
 _ROOT = _HOME.parents[1]
 _CASES = _HOME / "cases.tsv"
 _SUPPORT = {"nature-shared"}
-_EXTERNAL = {"dao-skill", "universal-exam-cram-coach", "reverse-engineer-anything"}
+_EXTERNAL = {"universal-exam-cram-coach", "reverse-engineer-anything"}
 _KINDS = ("auto", "mixed", "named", "none", "probe")
 
 
-def _catalog(profile: str) -> dict[str, Path]:
+def _catalog(profile: str, root: Path = _ROOT) -> dict[str, Path]:
+    root = Path(root).resolve()
     if profile == "repo":
         files = subprocess.check_output(
-            ["git", "ls-files", "*/SKILL.md"], cwd=_ROOT, encoding="utf-8"
+            ["git", "ls-files", "*/SKILL.md"], cwd=root, encoding="utf-8"
         ).splitlines()
-        paths = [_ROOT / name for name in files]
+        paths = [root / name for name in files]
     else:
         paths = [p for pattern in ("*/SKILL.md", "fetchflow/modules/*/SKILL.md",
                                      "universal-exam-cram-coach/skills/*/SKILL.md")
-                 for p in _ROOT.glob(pattern)]
+                 for p in root.glob(pattern)]
     catalog = {}
     for path in sorted(paths):
         # Directory IDs are stable even when the frontmatter name differs.
@@ -82,9 +83,17 @@ def _read_cases(profile: str, catalog: dict[str, Path]) -> dict[str, dict]:
 
 
 def _prepare(out: Path, cases: dict, runs: int, mode: str, profile: str,
-             catalog: dict[str, Path]) -> None:
+             catalog: dict[str, Path], *, skill_root: Path = _ROOT) -> None:
     if runs < 1 or not cases:
         raise ValueError("需要非空题集和正整数轮次")
+    root = Path(skill_root).resolve()
+    try:
+        revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, encoding="utf-8",
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = None
     jobs = []
     for run in range(1, runs + 1):
         for cid, case in cases.items():
@@ -93,6 +102,7 @@ def _prepare(out: Path, cases: dict, runs: int, mode: str, profile: str,
     random.SystemRandom().shuffle(jobs)
     manifest = {
         "mode": mode, "profile": profile, "runs": runs, "cases": cases,
+        "catalog_root": str(root), "revision": revision,
         "files": {s: hashlib.sha256(p.read_bytes()).hexdigest() for s, p in catalog.items()},
         "jobs": [{k: v for k, v in job.items() if k != "prompt"} for job in jobs],
     }
@@ -158,6 +168,8 @@ def _main() -> int:
     prepare = subs.add_parser("prepare")
     for sub in (check, prepare):
         sub.add_argument("--profile", choices=["local", "repo"], default="local")
+        sub.add_argument("--skill-root", type=Path, default=None,
+                         help="candidate 技能库根目录（默认当前仓库）")
     prepare.add_argument("out", type=Path)
     prepare.add_argument("--runs", type=int, default=3)
     prepare.add_argument("--mode", choices=["plan", "trace"], required=True)
@@ -171,7 +183,8 @@ def _main() -> int:
         report = _score(manifest, lines)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
-    catalog = _catalog(args.profile)
+    skill_root = (args.skill_root or _ROOT).resolve()
+    catalog = _catalog(args.profile, skill_root)
     cases = _read_cases(args.profile, catalog)
     if args.action == "check":
         print(f"{args.profile}: {len(catalog)} files, {len(catalog.keys() - _SUPPORT)} "
@@ -183,7 +196,8 @@ def _main() -> int:
         if len(set(args.ids)) != len(args.ids) or set(args.ids) - cases.keys():
             raise ValueError("题号重复或不属于当前 profile")
         cases = {cid: cases[cid] for cid in args.ids}
-    _prepare(args.out, cases, args.runs, args.mode, args.profile, catalog)
+    _prepare(args.out, cases, args.runs, args.mode, args.profile, catalog,
+             skill_root=skill_root)
     return 0
 
 

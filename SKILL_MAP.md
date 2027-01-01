@@ -1,6 +1,6 @@
 # Skill 库功能图谱
 
-> `project-kickoff` 随 Git 分发。外部安装项见 `PROVENANCE.md`。
+> `project-kickoff` 与 `dao-skill` 随 Git 分发。其余外部安装项见 `PROVENANCE.md`。
 > 用途：按「要做的事 → 该用哪个 skill」反向检索。每个域一句话说清管什么，每条 skill 一句话说清何时用。
 > 记忆线索：每个 skill 的用途里都含触发词（加粗部分），看到对应场景就能想起它。
 > 本表用于导航，具体触发条件看目标技能的 `SKILL.md`。
@@ -105,7 +105,7 @@
 
 ## 域 5｜文档与内容生产 —— 输出文档、PPT、文章、图、笔记
 
-> 演示文稿 / Office 文档 / 长篇写作三件套 + 去 AI 味 / 52 图型 / Obsidian 笔记。
+> 演示文稿 / Office 文档 / 长篇写作三件套 + 去 AI 味 / 54 图型 / Obsidian 笔记。
 
 | Skill | 一句话用途（含触发词） |
 |---|---|
@@ -173,7 +173,7 @@
 | **nature-paper-trans** | **论文 PDF 翻译**：指定页/全文逐页生图翻译为中文图片型 PDF，保留版式 |
 | **nature-writing** | **Nature 风格论文写作**：摘要/引言/方法/结果/结论起草，论证重构，首次投稿材料 |
 | **nature-polishing** | **学术润色/翻译/精简**为 Nature 风格英文，扫描术语、单位、数值精度与声称漂移 |
-| **nature-proposal-writer** | **开题报告/研究方案/科研申请书**：proposal-first 写作状态机（frontmatter 兼容名 `researchwrite`） |
+| **nature-proposal-writer** | **开题报告/研究方案/科研申请书**：proposal-first 写作状态机（目录 slug；frontmatter 名 `researchwrite`，ZCode 调用 `/researchwrite`） |
 | **nature-social-science** | **社科选题与论证**：研究问题、文献版图、证据路线、新颖性审计、过度断言自检 |
 | **nature-rockmech** | **岩石力学/采矿工程英文期刊**写作纪律覆盖层（IJRMMS / RMRE / TUST / IJMST / JRMGE） |
 | **nature-statistics** | **统计报告审查**：实验单位、重复数、p 值、多重比较、效应量、置信区间、图注统计 |

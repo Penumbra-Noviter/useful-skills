@@ -1,0 +1,6 @@
+interface:
+  display_name: "Project Kickoff"
+  short_description: "Plan risk-scaled engineering stages after explicit kickoff"
+
+policy:
+  allow_implicit_invocation: false
