@@ -9,8 +9,10 @@ Checks:
 3. ZCode CLI (if available) parses every tracked skill with the same name and
    description, and its configured skills.metadataBudget covers the full catalog.
 4. Codex feature omit_skill_descriptions is disabled in active config.
-5. ZCode does not expose per-skill invocation policy; it lists all skills. Reported
-   as an informational host limitation, not a metadata mismatch.
+5. The installed skill-policy plugin enforces the same policy inside ZCode: every
+   explicit-only skill is denied when the model loads it unprompted, allowed after the
+   user names it in the same turn, and every model-visible skill is never blocked.
+   Pass --no-zcode-policy to downgrade this check to a skip.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -30,6 +33,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 FRONTMATTER_RE = re.compile(r"^---\r?\n(.*?)\r?\n---", re.S)
 DEFAULT_ZCODE_CLI = Path(r"D:/Desktop/Zcode/resources/glm/zcode.cjs")
+POLICY_HOOK_GLOB = "*/skill-policy/*/hooks/skill-policy.mjs"
+POLICY_SESSION = "sess_host_parity"
 
 
 def _norm(value: object) -> str:
@@ -139,10 +144,107 @@ def _codex_prompt_entries() -> dict[str, tuple[str, str]]:
     return entries
 
 
+def _zcode_policy_hook(explicit: Path | None) -> Path:
+    if explicit is not None:
+        if not explicit.is_file():
+            raise FileNotFoundError(f"skill-policy hook not found: {explicit}")
+        return explicit
+    home = Path(os.environ.get("USERPROFILE") or os.environ.get("HOME") or str(Path.home()))
+    cache = home / ".zcode" / "cli" / "plugins" / "cache"
+    candidates = list(cache.glob(POLICY_HOOK_GLOB))
+    if not candidates:
+        raise FileNotFoundError(
+            f"skill-policy plugin hook not installed under {cache}; install "
+            "skill-policy@dev-zcode-plugins or pass --skill-policy-hook"
+        )
+
+    def version_key(path: Path) -> tuple[int, ...]:
+        digits = re.findall(r"\d+", path.parents[1].name)
+        return tuple(int(part) for part in digits)
+
+    return max(candidates, key=version_key)
+
+
+def _policy_payload(kind: str, skill: str, turn: str) -> dict:
+    if kind == "prompt":
+        return {
+            "hookEventName": "UserPromptSubmit",
+            "prompt": f"/{skill} parity check",
+            "session_id": POLICY_SESSION,
+            "turnId": turn,
+        }
+    return {
+        "hookEventName": "PreToolUse",
+        "tool_name": "Skill",
+        "tool_input": {"skill": skill},
+        "session_id": POLICY_SESSION,
+        "turnId": turn,
+    }
+
+
+def _run_policy_hook(node: str, hook: Path, payload: dict, env: dict) -> dict | None:
+    proc = subprocess.run(
+        [node, str(hook)],
+        input=json.dumps(payload),
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        timeout=60,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"hook exited {proc.returncode}: {(proc.stderr or '').strip()[:200]}")
+    stdout = (proc.stdout or "").strip()
+    return json.loads(stdout) if stdout else None
+
+
+def _zcode_policy_probe(docs: dict[str, dict], hook: Path) -> list[str]:
+    """Drive the installed hook over every tracked skill and check the verdicts."""
+    errors: list[str] = []
+    node = shutil.which("node") or "node"
+    visible = sorted(slug for slug, info in docs.items() if info["dsh_allowed"])
+    explicit = sorted(slug for slug, info in docs.items() if not info["dsh_allowed"])
+    with tempfile.TemporaryDirectory(prefix="zcode-skill-policy-") as tmp:
+        env = {
+            **os.environ,
+            "SKILL_POLICY_ROOTS": str(ROOT),
+            "ZCODE_PLUGIN_DATA": tmp,
+            "ZCODE_PROJECT_DIR": str(Path(tmp) / "no-project"),
+        }
+        for slug in visible:
+            skill = docs[slug]["name"] or slug
+            if _run_policy_hook(node, hook, _policy_payload("tool", skill, f"turn_visible_{slug}"), env):
+                errors.append(f"ZCode policy: model-visible skill {slug} was blocked")
+        for slug in explicit:
+            skill = docs[slug]["name"] or slug
+            turn = f"turn_policy_{slug}"
+            blocked = _run_policy_hook(node, hook, _policy_payload("tool", skill, turn), env)
+            decision = ((blocked or {}).get("hookSpecificOutput") or {}).get("permissionDecision")
+            if decision != "deny":
+                errors.append(
+                    f"ZCode policy: explicit-only skill {slug} was not denied "
+                    f"(decision={decision!r})"
+                )
+                continue
+            _run_policy_hook(node, hook, _policy_payload("prompt", skill, turn), env)
+            allowed = _run_policy_hook(node, hook, _policy_payload("tool", skill, turn), env)
+            if allowed is not None:
+                errors.append(
+                    f"ZCode policy: explicit-only skill {slug} stayed blocked after the user named it"
+                )
+    return errors
+
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--zcode-cli", type=Path,
                         default=Path(os.environ.get("ZCODE_CLI", DEFAULT_ZCODE_CLI)))
+    parser.add_argument("--skill-policy-hook", type=Path, default=None,
+                        help="Path to the installed skill-policy hook script "
+                             "(default: newest under ~/.zcode/cli/plugins/cache)")
+    parser.add_argument("--no-zcode-policy", action="store_true",
+                        help="Skip the ZCode policy assertion instead of failing on it")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -274,16 +376,29 @@ def main() -> int:
     print(f"Codex omit_skill_descriptions: "
           f"{(tomllib.loads(codex_config.read_text(encoding='utf-8')).get('features') or {}).get('omit_skill_descriptions') if codex_config.is_file() else 'missing'}")
     explicit_only = sorted(set(docs) - dsh_set)
-    print(f"explicit-only skills: {len(explicit_only)}; "
-          f"ZCode ignores per-skill invocation policy and lists all {len(docs)} tracked skills "
-          f"(host limitation; user and implicit surfaces stay available)")
+    print(f"explicit-only skills: {len(explicit_only)}")
+
+    # ZCode: the skill-policy plugin must enforce the same split at call time.
+    if args.no_zcode_policy:
+        print("ZCode policy: skipped (--no-zcode-policy)")
+    else:
+        try:
+            hook = _zcode_policy_hook(args.skill_policy_hook)
+            policy_errors = _zcode_policy_probe(docs, hook)
+            errors.extend(policy_errors)
+            print(f"ZCode policy ({hook}): {len(dsh_set)} visible allowed, "
+                  f"{len(explicit_only)} explicit-only gated "
+                  f"{'OK' if not policy_errors else f'incomplete ({len(policy_errors)} mismatch(es))'}")
+        except Exception as exc:  # noqa: BLE001 - report all parity failures
+            errors.append(f"ZCode policy verification failed: {exc}")
 
     if errors:
         print(f"\nFAILED ({len(errors)}):")
         for error in errors:
             print(f"  - {error}")
         return 1
-    print("\nPASS: dsh/Codex policy and description parity; ZCode parse and catalog coverage")
+    print("\nPASS: dsh/Codex policy and description parity; "
+          "ZCode parse, catalog coverage, and skill-policy enforcement")
     return 0
 
 
