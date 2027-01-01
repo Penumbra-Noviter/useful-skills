@@ -6,4 +6,4 @@ Only record a candidate when authorized by the request or repository rules and s
 
 ---
 
-*Vendored mattpocock 技能共享契约（2026-09-22 抽离；2026-12-16 随 `improve-python-architecture` 移除改为单源）。改契约只改本文件，SKILL.md 保持指针不变。*
+*Vendored mattpocock 技能共享契约。改契约只改本文件，SKILL.md 保持指针不变。*

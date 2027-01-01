@@ -1,4 +1,4 @@
-# Skill 生态分工记录（2026-08-27 建档，2026-10-23 对齐）
+# Skill 生态分工记录
 
 > 整个用户 skill 库实际是一个 git 仓库目录 `D:\Deepseek harness\.dsh\skills`（branch `main`）。
 > `C:\Users\Administrator\.zcode\skills` 是指向它的 **Junction（目录联接）**，不是副本、不是软链符号——所以「zcode 侧路径」与「真实仓库路径」指的是同一份文件，改哪边都是改这里。
@@ -18,7 +18,7 @@
 
 `disable-model-invocation: true` 只用于已有明确入口的细分执行器。默认由域入口推荐 `/slug` 并停下，由用户显式调用；用户点名或明确回复「直接执行」时再读取对应 `SKILL.md`，不依赖它出现在隐式调用列表中。这样既保留渐进式披露和较低常驻成本，也让用户清楚知道每个任务对应哪个 skill。
 
-## 一、dao 三件套（skill 领域的元编排，2026-08-27）
+## 一、dao 三件套（skill 领域的元编排）
 
 ### 分层架构
 
@@ -57,18 +57,18 @@ dao-skill（元设计器/生命周期管理层）
 
 三个都在库根，直接用路径 `D:\Deepseek harness\.dsh\skills\<name>`：
 
-- `dao-skill` — 本地硬化版，已入库（2027-01-01；上游停止维护，嵌套 `.git` 移至仓库外备份），纳入本库版本治理
+- `dao-skill` — 本地硬化版，纳入本库版本治理；上游停止维护，嵌套 `.git` 已移至仓库外备份
 - `skill-authoring` — 整合版（含 ADR-001），入库
 - `cangjie-skill` — 复制落地，AGPL v3 上游，排除了营销 assets；v2.5.0 起上游转 MIT；入库
 
-### 调用策略与元数据的三宿主映射（2027-01-01）
+### 调用策略与元数据的三宿主映射
 
 - **dsh**：读取 `SKILL.md` frontmatter 的 `name`、`description`、`when_to_use` 与 `disable-model-invocation`；被禁用的技能不进入模型目录，描述上限 500 字。
 - **Codex CLI**：读取同目录 `agents/openai.yaml` 的 `policy.allow_implicit_invocation`；设为 `false` 的技能不进入模型初始清单。默认 `omit_skill_descriptions = true` 会省略全部描述，需在本机 `config.toml` 设 `[features] omit_skill_descriptions = false` 才与另外两端等价。
-- **ZCode**：读取 `SKILL.md` 的 `name`、`description`、`when_to_use`；忽略 `disable-model-invocation` 与 `agents/openai.yaml`，始终列出所有技能（无 per-skill 模型禁用）。目录行把 `description`（必要时追加 `when_to_use`）截断到 250 字；`skills.metadataBudget` 默认 20000，全库目录超过预算时退回只列名称与路径，需调高（本地 80000）。
-- **统一约束**：所有顶层技能 `description` 规范化后不超过 250 字，保证三端显示同一段描述；`SKILL.md` 与 `agents/openai.yaml` 的调用策略由 `scripts/validate_repo.py` 校验一致，三端可见性/描述/配置由 `scripts/verify_host_parity.py` 验证。ZCode 仍会列出显式技能，这是当前宿主限制；若需要完全一致的隐式调用边界，只能在 ZCode 侧禁用技能或等待宿主支持策略字段。
+- **ZCode**：读取 `SKILL.md` 的 `name`、`description`、`when_to_use`；加载器忽略 `disable-model-invocation` 与 `agents/openai.yaml`，始终列出所有技能。目录行把 `description`（必要时追加 `when_to_use`）截断到 250 字；`skills.metadataBudget` 默认 20000，全库目录超过预算时退回只列名称与路径，需调高（本地 80000）。调用层策略由插件 `skill-policy`（`D:\Desktop\Zcode\Zcode_plugins\skill-policy`，市场 dev-zcode-plugins）补齐：`UserPromptSubmit` 记录本轮用户点名的技能，`PreToolUse`（`matcher: Skill`）对未点名的显式技能返回 deny，点名后放行；技能名按目录名与 frontmatter `name` 双路解析。
+- **统一约束**：所有顶层技能 `description` 规范化后不超过 250 字，保证三端显示同一段描述；`SKILL.md` 与 `agents/openai.yaml` 的调用策略由 `scripts/validate_repo.py` 校验一致。`scripts/verify_host_parity.py` 校验三端可见性与描述，并逐技能 spawn `skill-policy` hook 验证 ZCode 调用层策略（模型可见技能不得被拦、显式技能未点名必拦、点名后必放行），任一不符即失败；`--no-zcode-policy` 可跳过该项。
 
-## 二、同构 skill 树（编排/分工盘点，2026-08-29 建档，2026-10-23 复核）
+## 二、同构 skill 树（编排/分工盘点）
 
 库中与 dao 三件套同模式（编排入口 + 路由到执行器 / 领域内分工）的结构，按编排强度分三层。
 
@@ -126,7 +126,7 @@ dao-skill（元设计器/生命周期管理层）
 ### 第三层 · 领域内分工流水线（writer 域）
 
 - **writing 三件套**（fragments/shape/beats 全部 `disable-model-invocation`，由编排层代跑）
-  - **编排层 `writing`**（model-invoked，2026-08-29 补）：接写作意图 → 查产物文件判阶段（文件即状态）→ 推荐应显式调用的子 skill 与 pile/产物路径并停下等待用户调用或确认（用户点名或回复「直接执行」时再 Read 子 skill 的 `SKILL.md` 执行）。默认产物路径 `writing/fragments.md`（explore）+ `writing/article.md`（exploit）；阶段可跳过（有素材直接 exploit）；不重写三件套机制，冲突以子 skill 为准。成文后有去味需求 → 推荐 `writing-humanizer`
+  - **编排层 `writing`**（model-invoked）：接写作意图 → 查产物文件判阶段（文件即状态）→ 推荐应显式调用的子 skill 与 pile/产物路径并停下等待用户调用或确认（用户点名或回复「直接执行」时再 Read 子 skill 的 `SKILL.md` 执行）。默认产物路径 `writing/fragments.md`（explore）+ `writing/article.md`（exploit）；阶段可跳过（有素材直接 exploit）；不重写三件套机制，冲突以子 skill 为准。成文后有去味需求 → 推荐 `writing-humanizer`
   - 分工契约：`writing-fragments`（explore：grilling 式访谈挖碎片，产出 H1 + `---` 分隔的碎片文件，只 append 不删改）→ `writing-shape`（exploit：起点驱动逐段成文，线性正式文章）**|** `writing-beats`（exploit：选择冒险式逐 beat 推进，叙事旅程）；**shape 与 beats 是替代关系不是接力**
   - 核心纪律：Grounding（概念先落地才能被引用；prerequisite 读者自带 vs introduced 文内引入；两块均可 lean 只能落在 grounded 上）；explore 声明"定结构越界"、exploit 声明"挖新料越界"——互斥认知模式的拆分
   - 产物契约：碎片文件手动喂给 exploit；exploit 视碎片文件为只读采石场，产出独立文章文件
@@ -134,7 +134,7 @@ dao-skill（元设计器/生命周期管理层）
 - **grilling 原语 + 包装**：`grilling`（访谈原语，无包装）→ `grill-me`（无状态包装，无工作目录时）/ `grill-with-docs`（留 CONTEXT.md + ADR 纸面痕迹，有工作目录时）/ `loop-me`（限定本工作区内的工作流 spec 访谈）；triage / wayfinder / improve-codebase-architecture 内部也消费 grilling 原语
 - **知识闭环双半环**：`kb-search`（读取：报错/写测试前/重构前查既有经验，只读）↔ `distill-lesson`（写入：把本次教训蒸馏成 Obsidian 原子笔记）
 
-### 科研与学术批次（nature-skills，2026-12-30 入库）
+### 科研与学术批次（nature-skills）
 
 - 顶层入口 `nature` 负责按科研产物和阶段推荐 `nature-*` 执行器并停下等待显式调用（或回复「直接执行」时按需读取）。25 个独立 skill + 共享引用包 `nature-shared` 保持顶层平铺，以兼容宿主发现机制。
 - 调用策略：`nature` 保持模型可调用。所有 `nature-*` 子 skill 采用 `disable-model-invocation: true` 与 `allow_implicit_invocation: false`，用户仍可直接点名，入口路由时读取对应 `SKILL.md`。`nature-shared` 是依赖包，不作为用户工作流入口。
@@ -142,7 +142,7 @@ dao-skill（元设计器/生命周期管理层）
 - 边界：通用长篇写作仍归 `writing` 三件套 + `writing-humanizer`；通用演示归 `to-ppt`；通用图示归 `diagram-design`。学术论文/文献/投稿/返修走 nature 系列。
 - 来源与许可：vendored 自 `Yuan1z0825/nature-skills`（Apache-2.0 主体），见 `PROVENANCE.md` §30。
 
-## 三、治理文档与门禁（2026-10-23 新增）
+## 三、治理文档与门禁
 
 ### 入库边界
 
@@ -153,8 +153,6 @@ dao-skill（元设计器/生命周期管理层）
 | `SKILL_MAP.md`（本文档同目录） | 入库 | 功能反向检索表（"要做的事 → 用哪个 skill"），含触发词 |
 | `skill-ecosystem.md` | 入库 | 本文档：生态分工与编排层级记录 |
 | `TO-TICKETS.md` / `TECH_DEBT.md` / `DEV_LOG.md` | **不入库**（`.gitignore`） | 本地参考，不纳入 git 版本治理 |
-
-> 变更说明：2026-10-23 之前，本文件与 `SKILL_MAP.md` 放在 zcode 默认工作区（`C:\Users\Administrator\.zcode\workspace\default\`），README 里写着"仓库内不重复维护"。该约定已废止——两份图谱移入库根，README 对应条目同步改写，此后随仓库一起版本化。
 
 ### pre-commit 门禁
 
@@ -168,19 +166,3 @@ dao-skill（元设计器/生命周期管理层）
 | 编排机制 | 命名 skill 路由（dao → skill-authoring / cangjie） | 命名 skill 路由（fetchflow → crawl4ai+reverse-flow；finesse-ui → zine-ui+diagram-design）；writing 薄路由（→ fragments/shape/beats/humanizer）；或子智能体分派（project-kickoff / implement-spec / code-review / wayfinder） |
 | 分工层级 | 元设计器 → 执行器（创作/蒸馏） | 路由器 → 执行器（同）；原语 → 包装（grilling；writing explore/exploit；kb-search/distill-lesson 读写双半环） |
 | 编排范围 | 设计与写作 | 按具体技能请求选择阶段，委托和并行另看授权及隔离条件 |
-
-## 五、本次对齐的变更（2026-10-23）
-
-| 项 | 旧记录 | 现事实 |
-|---|---|---|
-| 库路径表述 | `~/.zcode/skills` → 符号链接 | Junction（目录联接）→ `D:\Deepseek harness\.dsh\skills`，同一份文件 |
-| dao 三件套安装位置 | 写作 `C:\...\.zcode\skills\<name>` | 写作真实路径 `D:\Deepseek harness\.dsh\skills\<name>`（Junction 侧等价但易误判为独立副本） |
-| 库规模 | 早期登记含失效条目 | 分发范围查 `PROVENANCE.md` 和 Git 跟踪清单 |
-| diagram-design | 27 图型 | 54 图型 |
-| code-review 轴 | 多轴固定并行 | 按影响选择，支持单轴 |
-| 实现侧 | 只有 implement | 整份规格可用 implement-spec |
-| 复盘 | 未记录 | 用户需要复盘时使用 retro |
-| 推理层 | 未记录 | simple-logic（9 张逻辑能力卡），ask-matt 有独立 `Reasoning underneath` 章节 |
-| 文档族命名 | `document-skills:docx/pdf/pptx/xlsx` | `documents:docx` / `pdf:pdf` / `presentations:pptx` / `spreadsheets:xlsx` |
-| 图表编排 | `open-kimi-ppt` | 已改名 `to-ppt`（PPTD 工程 + 本地 .pptx） |
-| context-monitor | 列为域 0 成员 | 目录已不存在，已移除 |

@@ -1,6 +1,6 @@
 # 任务网络画像（network-profile）
 
-> 吸收自 [reverse-skill](https://github.com/zhaoxuya520/reverse-skill) `skills/ops/scope-contract.md`（MIT, v1.0.1）——蒸馏其「任务级网络行为分档」概念，2026-09-01 本地化改写，非逐字复制。
+> 吸收自 [reverse-skill](https://github.com/zhaoxuya520/reverse-skill) `skills/ops/scope-contract.md`（MIT, v1.0.1）——蒸馏其「任务级网络行为分档」概念，本地化改写，非逐字复制。
 
 `check_target.py`（授权预检）判定的是**目标级**问题：这个目标能不能碰，碰之前有哪些需要用户确认的信号。本文件补充**任务级**分档：在一个已获准的任务里，允许对目标施加什么程度的网络行为。两者正交——目标合法不代表可以把所有网络行为都开满。
 

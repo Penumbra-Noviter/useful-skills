@@ -4,7 +4,7 @@
 > 用途：按「要做的事 → 该用哪个 skill」反向检索。每个域一句话说清管什么，每条 skill 一句话说清何时用。
 > 记忆线索：每个 skill 的用途里都含触发词（加粗部分），看到对应场景就能想起它。
 > 本表用于导航，具体触发条件看目标技能的 `SKILL.md`。
-> 文末「相对旧版的变更」列出本次对齐的增删改名，旧版（70 条，含已移除条目）不再维护。
+> 文末「相对旧版的变更」指向历史增删改名记录。
 
 ---
 
@@ -233,23 +233,6 @@
 
 ---
 
-## 相对旧版的变更（对齐 2026-10-23 库状态）
+## 相对旧版的变更
 
-以下对照保留当时记录。当前调用条件见上方各技能入口。
-
-| 变更 | 说明 |
-|---|---|
-| 移除 **context-monitor** | 目录已不在库中（`Test-Path` 为假），上下文占用问题改由会话侧 `/compact` 处理 |
-| 改名 **open-kimi-ppt → to-ppt** | 现覆盖 PPTD 工程 + 本地 .pptx，含读取与复刻 |
-| 拆名 **document-skills:\* → documents:docx / pdf:pdf / presentations:pptx / spreadsheets:xlsx** | 原单插件在宿主侧拆成 4 个家族 |
-| 新增 **simple-logic** | 《简单的逻辑学》9 张能力卡，Falsify 轴与对抗性自检的执行层 |
-| 新增 **implement-spec** | 任务图 + implementer 子智能体并行 + 单集成分支 |
-| 新增 **pr / retro** | PR 正文模板；会话复盘改环境而非改代码 |
-| 新增 **life-decision-guide** | 《高性价比人生指南》决策咨询 |
-| 新增 **fetchflow-crawl / fetchflow-reverse** | 原只列 fetchflow 一个名字，其子模块也是可调用 skill |
-| 补全 **universal-exam-cram-coach** 子 skill | 9 个子 skill 名列出 |
-| 图型 **27 → 52** | diagram-design 扩到 52 型（2026-11-24 同步 2.6.174），新增步骤/Git 分支图/单位格/箱线/SBGN/需求追溯/事件建模/进度网络/PlantUML 导入等 |
-| 图型 **52 → 54** | diagram-design 扩到 54 型（2026-12-14 同步 2.6.246），新增 packet structure / procedure chart + blueprint/graphite/mono-print 预设 + 交互探索模板 |
-| 评审轴表述更新 | code-review 现为 Standards + Spec 并行、Falsify 按编排方请求、Architecture 入 kickoff 期末审核 |
-| 新增 **插件族表**（当时域 9，现顺延为域 10） | computer-use / plugin-creator 等 9 条目单列，不混进仓库内统计 |
-| 新增 **域 9 科研与学术** | 2026-12-30 全量引入 nature-skills 批次 25 个 skill + 共享包 `nature-shared`（Apache-2.0）；插件族顺延为域 10 |
+历次同步与增删改名的过程记录在 `DEV_LOG.md`。本表只列当前调用条件，不再保留逐项对照。

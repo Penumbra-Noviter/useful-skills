@@ -12,7 +12,6 @@ allowed-tools: Agent Bash Read Write Edit Glob Grep
 ## 硬规则（阻断式，先读）
 
 1. **点名本 skill 后，先读下面「读取协议」命中的 references 再开工。** 只读本文件不等于执行流程；未读对应 references 不得进入实现。
-   （2026-12-31 事故：主会话只读了本文件就开写，`preflight` / `plan-tickets` / `wave-execution` / `review-and-build` 的具体动作从未进入上下文，结果 10 票「先实现后补票」。）
 2. **工序不可减免**：工件/候选落盘 → 建票（`plan-tickets`）→ 首个 commit → 独立复核 → 收尾。「全自动」只决定**确认节奏**（不逐阶段询问），**不是**跳过预检、建票、复核、收尾的许可。
 3. **路由不靠自评「低风险」**：按 `references/preflight.md` §路由判据 的客观触发分类。一次授权含多于一个可独立验收的改动，或跨多个模块/生态，或触及公共契约、协议、持久化格式、默认路径、冻结证据 ⇒ **批次路径**；只有单一、局部可逆、无上述影响才是直接路径。分类不看改动行数、预估时间或「是否只是整理」；全自动档不改变分类。
 4. **批次清单是步骤 0 的强制产出**：`.scratch/<批次 slug>/batch.md`（仓库有任务池/编排约定时用既有位置），含基线、工件、候选→票映射（每条候选一张票或一条拒绝理由，数量闭合）、工单验收与 STATUS 行；**首个实现 commit 前必须存在**，收尾前 `scripts/kickoff-gate.py check <batch.md> --stage closeout` 必须通过（内部覆盖 `check-complete.py` 与 `check-manifest.py` 的检查）。

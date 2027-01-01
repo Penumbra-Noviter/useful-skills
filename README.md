@@ -187,7 +187,7 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
   - `zine-ui` — personal non-commercial（商业使用需作者书面许可，上游 [Zeejay0/gathered-scenes-zine-skill](https://github.com/Zeejay0/gathered-scenes-zine-skill)）
   - `diagram-design` — MIT（上游 [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)）
   - `simplify-codebase` / `vibehub` — MIT 等（上游见 `PROVENANCE.md` §13/§3）
-  - `writing-humanizer` — 混合许可：本地 31 条模式层为 MIT 谱系（§15）；**2026-11-10 吸收的实测层（`scripts/` 与 `references/measured-rules.md`、`research-basis.md`、`semantic-criteria.md`）为 CC BY-NC 4.0 非商用**（上游 lieflat-less-ai-tone，商用需上游作者许可，见 §29）
+  - `writing-humanizer` — 混合许可：本地 31 条模式层为 MIT 谱系（§15）；**吸收的实测层（`scripts/` 与 `references/measured-rules.md`、`research-basis.md`、`semantic-criteria.md`）为 CC BY-NC 4.0 非商用**（上游 lieflat-less-ai-tone，商用需上游作者许可，见 §29）
   - `agent-reach` — 上游 [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach)（本地 skill 文档层，CLI 需独立安装）
   - nature-skills 批次（25 个 skill + `nature-shared`）— Apache-2.0（主体，上游 [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills)）；`nature-downloader` / `nature-image2ppt` 自带 MIT LICENSE，`nature-gds-figure` / `nature-paper2word` 附 `UPSTREAM-LICENSE.txt`（见 `PROVENANCE.md` §30）
   - mattpocock 批次 ~46 个 — 见上游 https://github.com/mattpocock/skills
@@ -197,4 +197,4 @@ git clone https://github.com/Penumbra-Noviter/useful-skills.git
 
 - 仅在名称、用途或来源变化时更新相应的路由、[功能图谱](SKILL_MAP.md)、[生态分工](skill-ecosystem.md) 或来源登记。内部措辞调整不要求重写导航。
 - **pre-commit 门禁**（`.githooks/pre-commit`，自仓库内共享）：新增/删除/变更 skill 时，强制 `ask-matt` 全库路由与 `README` skill map 同步；另调用 `scripts/validate_repo.py` 校验 frontmatter 严格 YAML、`SKILL.md` 与 `agents/openai.yaml` 调用策略一致、名称/兼容别名、跨宿主目录描述上限（ZCode 250 字符 / dsh 500 字符）、嵌套相对路径、`SKILL_MAP` 登记与删除残留。新增 skill 未登记、删除 skill 未清残、或结构校验失败时提交被拦截。启用方式：`git config core.hooksPath .githooks`（一次性，本机生效），环境需要 Python 3 与 PyYAML。
-- **多宿主等价验证**（`scripts/verify_host_parity.py`）：校验 dsh、ZCode、Codex 三端的技能发现、声明名、描述文本与调用策略一致性；要求 ZCode `skills.metadataBudget` 覆盖完整目录（本地 80000）、Codex `[features] omit_skill_descriptions = false`。ZCode 不识别 per-skill 隐式调用禁用，始终列出全部技能，这是当前宿主限制。
+- **多宿主等价验证**（`scripts/verify_host_parity.py`）：校验 dsh、ZCode、Codex 三端的技能发现、声明名、描述文本与调用策略一致性；要求 ZCode `skills.metadataBudget` 覆盖完整目录（本地 80000）、Codex `[features] omit_skill_descriptions = false`。ZCode 加载器仍列出全部技能，调用层策略由插件 `skill-policy` 强制；脚本会逐技能驱动该 hook，模型可见技能被拦、显式技能未点名未拦、或点名后仍被拦都判失败（`--no-zcode-policy` 跳过）。

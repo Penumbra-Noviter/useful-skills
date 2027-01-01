@@ -436,7 +436,7 @@ nothing without error) are listed there.
 
 ## 与文档插件族的内联契约（本机专用，非上游）
 
-**分工原则：文档插件族（`documents:docx` / `presentations:pptx` / `spreadsheets:xlsx`；旧名单一 `document-skills` 插件，ZCode 更新后拆分改名）提供设计规范与质量清单（规范资产），officecli 承担执行、渲染、目检与既有文档编辑（执行层）。不是二选一，是接管线。**
+**分工原则：文档插件族（`documents:docx` / `presentations:pptx` / `spreadsheets:xlsx`；旧名 `document-skills` 即此三件）提供设计规范与质量清单（规范资产），officecli 承担执行、渲染、目检与既有文档编辑（执行层）。不是二选一，是接管线。**
 
 | 任务类型 | 规范来源 | 执行 |
 |---|---|---|

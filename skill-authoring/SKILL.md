@@ -48,4 +48,4 @@ Pick model-invocation only when the agent must reach the document on its own, or
 
 ## Source of this skill
 
-Integrated (2026-08-27) from three skills, per `ADR-001-integrate-creation-layer.md`: `skill-creator` (Anthropic, Apache-2.0 — structure, workflow, scripts), `writing-great-skills` (Matt Pocock — vocabulary, failure modes), `writing-for-agents` (Matt Pocock — universal agent-doc principles, skill mechanics).
+Integrated from three skills, per `ADR-001-integrate-creation-layer.md`: `skill-creator` (Anthropic, Apache-2.0 — structure, workflow, scripts), `writing-great-skills` (Matt Pocock — vocabulary, failure modes), `writing-for-agents` (Matt Pocock — universal agent-doc principles, skill mechanics).
